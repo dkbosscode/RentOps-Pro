@@ -141,7 +141,7 @@
         </div>
         <div>
           <div class="text-white font-bold tracking-tight text-sm leading-tight">RentOps <span class="text-brand-400">Pro</span></div>
-          <div class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">IT Rental ERP <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono text-[9px] font-bold">v2.9.0</span></div>
+          <div class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">IT Rental ERP <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono text-[9px] font-bold">v2.10.0</span></div>
         </div>
       </div>
       <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-800 text-slate-400" title="Hide Navigation">
@@ -255,7 +255,7 @@
 
         <button onclick="switchTab('help')" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold transition-colors" title="Help & App Info">
           <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
-          <span>v2.9.0</span>
+          <span>v2.10.0</span>
         </button>
 
         <button id="btn-alerts" onclick="toggleNotifications()" class="relative p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors" title="Alerts">
@@ -843,7 +843,7 @@
             </div>
           </div>
           <div class="flex flex-col sm:items-end text-xs space-y-1">
-            <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono font-bold">Version: <span id="help-version-text">v2.9.0</span></span>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono font-bold">Version: <span id="help-version-text">v2.10.0</span></span>
             <span class="text-slate-400">Updated On: <b id="help-updated-text" class="text-slate-200">25 Dec 2026</b></span>
           </div>
         </div>
@@ -1157,16 +1157,26 @@
         <button onclick="closeModal('invoice-modal')" class="p-1 rounded hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitNewInvoice(event)" class="space-y-3 text-xs">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block font-semibold mb-1">Client</label>
-            <select id="inv-client-select" onchange="loadClientConfigItems()" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"></select>
+            <select id="inv-client-select" onchange="applyBillingCyclePreset()" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"></select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Bill Cycle Type</label>
+            <select id="inv-cycle-type" onchange="applyBillingCyclePreset()" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white font-semibold">
+              <option value="first">First Bill (Alloc Date → Month End)</option>
+              <option value="recurring" selected>Recurring (1st → End of Month)</option>
+              <option value="final">Final Bill (Last Bill → Return Date)</option>
+              <option value="custom">Custom Start / End Date</option>
+            </select>
           </div>
           <div>
             <label class="block font-semibold mb-1">Due Date</label>
             <input id="inv-due-date" type="date" required class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
           </div>
         </div>
+        <div id="inv-cycle-hint" class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-900"></div>
 
         <div class="flex items-center justify-between pt-1">
           <span class="font-semibold text-slate-700">Config-Based Line Items (Customer Rate Card)</span>
@@ -1622,9 +1632,9 @@
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium z-[110] hidden flex items-center gap-2"></div>
 
   <script>
-    const APP_VERSION = 'v2.9.0';
+    const APP_VERSION = 'v2.10.0';
     const APP_UPDATED_ON = '25 Dec 2026';
-    const STORAGE_KEY = 'rentops_pro_state_v8';
+    const STORAGE_KEY = 'rentops_pro_state_v9';
     const ROLE_CONFIG = {
       admin: {
         label: 'Executive / Director (Admin)',
@@ -2749,25 +2759,77 @@
       return Math.min(1, activeDays / totalDays);
     }
 
+    function fmtISO(d) {
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString().split('T')[0];
+    }
+
     function openInvoiceModal() {
-      const now = new Date();
-      const pStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-      const pEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
       document.getElementById('inv-client-select').innerHTML = state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       document.getElementById('inv-due-date').value = new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0];
-      document.getElementById('inv-period-start').value = pStart;
-      document.getElementById('inv-period-end').value = pEnd;
+      document.getElementById('inv-cycle-type').value = 'recurring';
       document.getElementById('inv-discount-amt').value = 0;
-      loadClientConfigItems();
+      applyBillingCyclePreset();
       openModal('invoice-modal');
+    }
+
+    function applyBillingCyclePreset() {
+      const clientId = document.getElementById('inv-client-select')?.value;
+      const cycle = document.getElementById('inv-cycle-type')?.value || 'recurring';
+      const hintEl = document.getElementById('inv-cycle-hint');
+      const now = new Date();
+
+      const clientHist = (state.allocationHistory || []).filter(h => h.clientId === clientId);
+      const clientInvs = (state.invoices || []).filter(i => i.clientId === clientId);
+
+      let pStart = fmtISO(new Date(now.getFullYear(), now.getMonth(), 1));
+      let pEnd = fmtISO(new Date(now.getFullYear(), now.getMonth() + 1, 0));
+      let hintText = 'Standard monthly cycle: 1st of month to month end.';
+
+      if (cycle === 'first') {
+        const allocDates = clientHist.map(h => h.assignedDate).filter(Boolean).sort();
+        const firstDateStr = allocDates[0] || fmtISO(now);
+        const fd = new Date(firstDateStr + 'T00:00:00');
+        pStart = firstDateStr;
+        pEnd = fmtISO(new Date(fd.getFullYear(), fd.getMonth() + 1, 0));
+        hintText = `First Bill: Allocation date (${pStart}) to end of month (${pEnd}), prorated by active days.`;
+      } else if (cycle === 'final') {
+        const retDates = clientHist.map(h => h.returnedDate).filter(Boolean).sort().reverse();
+        const retStr = retDates[0] || fmtISO(now);
+        const rd = new Date(retStr + 'T00:00:00');
+        const lastInv = clientInvs.find(i => i.periodEnd);
+        if (lastInv && lastInv.periodEnd) {
+          const prevEnd = new Date(lastInv.periodEnd + 'T00:00:00');
+          pStart = fmtISO(new Date(prevEnd.getFullYear(), prevEnd.getMonth(), prevEnd.getDate() + 1));
+        } else {
+          pStart = fmtISO(new Date(rd.getFullYear(), rd.getMonth(), 1));
+        }
+        pEnd = retStr;
+        hintText = `Final Bill: Day after last bill (${pStart}) through return/stock-in date (${pEnd}), prorated.`;
+      } else if (cycle === 'custom') {
+        hintText = 'Custom cycle: Choose any Start Date and End Date; proration computes automatically.';
+      }
+
+      if (cycle !== 'custom') {
+        document.getElementById('inv-period-start').value = pStart;
+        document.getElementById('inv-period-end').value = pEnd;
+      }
+      if (hintEl) hintEl.textContent = hintText;
+      loadClientConfigItems();
     }
 
     function loadClientConfigItems() {
       const clientId = document.getElementById('inv-client-select')?.value;
+      const cycle = document.getElementById('inv-cycle-type')?.value || 'recurring';
       const pStart = document.getElementById('inv-period-start')?.value;
       const pEnd = document.getElementById('inv-period-end')?.value;
+
       const eligible = state.allocationHistory.filter(h => {
         if (h.clientId !== clientId) return false;
+        if (cycle === 'final' && h.returnedDate) {
+          const aStart = h.assignedDate || pStart;
+          const aEnd = h.returnedDate;
+          return (!pStart || aEnd >= pStart) && (!pEnd || aStart <= pEnd);
+        }
         if (!pStart || !pEnd) return h.status === 'Allocated';
         const aStart = h.assignedDate || pStart;
         const aEnd = h.returnedDate || pEnd;
@@ -2777,7 +2839,9 @@
       const groups = {};
       eligible.forEach(h => {
         const key = normalizeRamTier(h.ram);
-        const factor = calcProrationFactor(h.assignedDate, h.returnedDate, pStart, pEnd);
+        const factor = cycle === 'recurring'
+          ? 1
+          : calcProrationFactor(h.assignedDate, h.returnedDate || pEnd, pStart, pEnd);
         const baseRate = state.clientRateCards?.[clientId]?.[key] ?? h.rate ?? getClientConfigRate(clientId, key);
         const proratedRate = Math.round(baseRate * factor);
         if (!groups[key]) groups[key] = { qty: 0, rateSum: 0 };
@@ -2872,6 +2936,7 @@
         discount,
         base,
         items,
+        cycleType: document.getElementById('inv-cycle-type')?.value || 'recurring',
         periodStart: document.getElementById('inv-period-start')?.value || '',
         periodEnd: document.getElementById('inv-period-end')?.value || '',
         dueDate: document.getElementById('inv-due-date').value,
@@ -2971,6 +3036,7 @@
             <div class="text-base font-bold text-brand-600">TAX INVOICE</div>
             <div class="font-bold mt-1">${i.id}</div>
             <div class="text-slate-500">Due: ${i.dueDate}</div>
+            ${(i.periodStart || i.periodEnd) ? `<div class="text-slate-500 text-[11px]">Cycle (${i.cycleType || 'custom'}): ${i.periodStart || '—'} to ${i.periodEnd || '—'}</div>` : ''}
           </div>
         </div>
         <div class="grid grid-cols-2 gap-4">
