@@ -83,6 +83,10 @@
         <i data-lucide="building-2" class="w-4 h-4 shrink-0"></i> Clients & SLAs
         <span id="nav-client-count" class="ml-auto text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
       </button>
+      <button data-tab="onboarding" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
+        <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i> Client Onboarding
+        <span id="nav-onb-count" class="ml-auto text-[11px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full">0</span>
+      </button>
       <button data-tab="billing" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
         <i data-lucide="receipt-indian-rupee" class="w-4 h-4 shrink-0"></i> GST Billing
         <span id="nav-overdue-count" class="ml-auto text-[11px] bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded-full hidden">0</span>
@@ -274,6 +278,61 @@
           </div>
         </div>
         <div id="clients-container"></div>
+      </section>
+
+      <!-- ================= CLIENT ONBOARDING TAB ================= -->
+      <section id="tab-onboarding" class="tab-panel hidden space-y-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Standard Client Onboarding & Agreement Dispatch</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Collect KYC, verify documents, generate Master IT Rental Agreement & email directly to client.</p>
+          </div>
+          <button onclick="openOnboardingModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm">
+            <i data-lucide="user-plus" class="w-4 h-4"></i> Start New Onboarding
+          </button>
+        </div>
+
+        <!-- 4-Step Standard Procedure Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-start gap-3">
+            <div class="w-7 h-7 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">1</div>
+            <div><div class="text-xs font-bold text-slate-900">Company & KYC</div><div class="text-[11px] text-slate-500">GSTIN, PAN, Billing Address & Signatory Email</div></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-start gap-3">
+            <div class="w-7 h-7 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">2</div>
+            <div><div class="text-xs font-bold text-slate-900">Rental Scope & SLA</div><div class="text-[11px] text-slate-500">Hardware qty, tenure, deposit & SLA tier</div></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-start gap-3">
+            <div class="w-7 h-7 rounded-full bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">3</div>
+            <div><div class="text-xs font-bold text-slate-900">Document Checklist</div><div class="text-[11px] text-slate-500">Verify GST Cert, PAN, PO & Address Proof</div></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 p-4 flex items-start gap-3">
+            <div class="w-7 h-7 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center justify-center shrink-0">4</div>
+            <div><div class="text-xs font-bold text-slate-900">Agreement on Mail</div><div class="text-[11px] text-slate-500">Auto-generate PDF & email agreement to client</div></div>
+          </div>
+        </div>
+
+        <!-- Onboarding Pipeline Table -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Onboarding Pipeline</h3>
+            <span class="text-[11px] text-slate-500">Click <b>Agreement</b> to preview/print PDF or <b>Email Client</b> to send</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                  <th class="py-3 px-4">Company & Contact</th>
+                  <th class="py-3 px-4">Rental Scope</th>
+                  <th class="py-3 px-4">KYC Docs</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="onboarding-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- ================= BILLING TAB ================= -->
@@ -686,6 +745,107 @@
     </div>
   </div>
 
+  <!-- ================= CLIENT ONBOARDING WIZARD MODAL ================= -->
+  <div id="onboarding-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Standard Client Onboarding</h3>
+          <p class="text-[11px] text-slate-500">Complete details to generate the rental agreement & send by email.</p>
+        </div>
+        <button onclick="closeModal('onboarding-modal')" class="p-1 rounded hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="submitOnboarding(event)" class="p-5 overflow-y-auto custom-scroll space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2 text-[11px] font-bold uppercase tracking-wider text-brand-600">1. Company & Signatory Details</div>
+          <div>
+            <label class="block font-semibold mb-1">Company Legal Name *</label>
+            <input id="onb-company" required placeholder="e.g., Horizon Tech Pvt. Ltd." class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Authorized Signatory *</label>
+            <input id="onb-contact" required placeholder="e.g., Rahul Khanna" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Signatory Email (For Agreement) *</label>
+            <input id="onb-email" type="email" required placeholder="rahul@company.com" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Phone / WhatsApp *</label>
+            <input id="onb-phone" required placeholder="+91 98..." class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">GSTIN *</label>
+            <input id="onb-gstin" required placeholder="09ABCDE1234F1Z5" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">City *</label>
+            <input id="onb-city" required value="Greater Noida" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div class="sm:col-span-2 text-[11px] font-bold uppercase tracking-wider text-brand-600 pt-2">2. Rental Scope & Commercials</div>
+          <div class="sm:col-span-2">
+            <label class="block font-semibold mb-1">Equipment Summary *</label>
+            <input id="onb-scope" required placeholder="e.g., 15x Dell Latitude Laptops, 1x FortiGate 100F Firewall" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Tenure (Months)</label>
+            <select id="onb-tenure" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">
+              <option value="6">6 Months</option>
+              <option value="12" selected>12 Months</option>
+              <option value="24">24 Months</option>
+              <option value="36">36 Months</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Monthly Rent Excl. GST (₹)</label>
+            <input id="onb-rent" type="number" required value="55000" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Security Deposit (₹)</label>
+            <input id="onb-deposit" type="number" required value="55000" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">SLA Tier</label>
+            <select id="onb-sla" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">
+              <option>4-hr Critical</option>
+              <option selected>Next-Day Swap</option>
+              <option>8-hr Onsite</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2 text-[11px] font-bold uppercase tracking-wider text-brand-600 pt-2">3. Standard KYC Checklist</div>
+          <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 cursor-pointer"><input id="doc-gst" type="checkbox" checked /> GST Registration Certificate</label>
+          <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 cursor-pointer"><input id="doc-pan" type="checkbox" checked /> Company PAN Card</label>
+          <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 cursor-pointer"><input id="doc-po" type="checkbox" /> Signed Purchase Order (PO)</label>
+          <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 cursor-pointer"><input id="doc-addr" type="checkbox" checked /> Registered Address Proof</label>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeModal('onboarding-modal')" class="px-4 py-2 rounded-lg border border-slate-200 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold">Save & Generate Agreement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= AGREEMENT PREVIEW & EMAIL MODAL ================= -->
+  <div id="agreement-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 no-print">
+        <span class="text-sm font-bold text-slate-900">Master IT Rental Agreement</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-agr-mailto" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="mail" class="w-3.5 h-3.5"></i> Open in Mail App
+          </button>
+          <button id="btn-agr-copy" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold">Copy Email Text</button>
+          <button onclick="printAgreement()" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / PDF
+          </button>
+          <button onclick="closeModal('agreement-modal')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div id="agreement-preview-area" class="p-8 overflow-y-auto custom-scroll text-xs space-y-5 leading-relaxed"></div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium z-[60] hidden flex items-center gap-2"></div>
 
@@ -696,7 +856,7 @@
         label: 'Executive / Director (Admin)',
         short: 'Admin',
         desc: 'Full access to all modules, user management & billing.',
-        tabs: ['dashboard', 'assets', 'clients', 'billing', 'tickets', 'users', 'automation', 'settings'],
+        tabs: ['dashboard', 'assets', 'clients', 'onboarding', 'billing', 'tickets', 'users', 'automation', 'settings'],
         defaultTab: 'dashboard',
         canAddAsset: true,
         canAllocate: true,
@@ -706,7 +866,7 @@
         label: 'IT Ops / Asset Manager',
         short: 'IT Ops',
         desc: 'Hardware inventory, allocations, returns & RMA tracking.',
-        tabs: ['assets', 'clients', 'tickets'],
+        tabs: ['assets', 'clients', 'onboarding', 'tickets'],
         defaultTab: 'assets',
         canAddAsset: true,
         canAllocate: true,
@@ -750,6 +910,10 @@
         { id: 'USR-3', name: 'Neha Gupta', email: 'neha.finance@rentopspro.in', dept: 'Accounts & GST', role: 'finance', status: 'Active', lastActive: '1 hour ago' },
         { id: 'USR-4', name: 'Rohan Malhotra', email: 'rohan.rma@rentopspro.in', dept: 'Service Desk', role: 'support', status: 'Active', lastActive: 'Yesterday' },
         { id: 'USR-5', name: 'Ankita Verma', email: 'ankita@rentopspro.in', dept: 'Accounts & GST', role: 'finance', status: 'Suspended', lastActive: '5 days ago' }
+      ],
+      onboardings: [
+        { id: 'ONB-201', company: 'Horizon Tech Pvt. Ltd.', contact: 'Rahul Khanna', email: 'rahul@horizontech.in', phone: '+91 9811122334', gstin: '09AABCH4411K1Z2', city: 'Greater Noida', scope: '12x Dell Latitude Laptops, 1x FortiGate 100F', tenure: 12, rent: 48000, deposit: 48000, sla: 'Next-Day Swap', docs: { gst: true, pan: true, po: true, addr: true }, status: 'Agreement Sent', date: '2026-12-24' },
+        { id: 'ONB-202', company: 'Crest Logistics India', contact: 'Pooja Nair', email: 'pooja@crestlogistics.in', phone: '+91 9822334455', gstin: '07AAECC9922L1Z7', city: 'Noida', scope: '1x Dell PowerEdge Server, 2x Cisco Switches', tenure: 24, rent: 36000, deposit: 72000, sla: '4-hr Critical', docs: { gst: true, pan: true, po: false, addr: true }, status: 'Pending KYC', date: '2026-12-25' }
       ],
       clients: [
         { id: 'CL-101', name: 'Apex FinTech Solutions', contact: 'Rohit Verma', phone: '+91 9810234567', gstin: '09AAECA1122K1Z1', city: 'Noida', sla: '4-hr Replacement' },
@@ -800,6 +964,7 @@
         const parsed = raw ? JSON.parse(raw) : structuredClone(DEFAULT_STATE);
         if (!parsed.role || !ROLE_CONFIG[parsed.role]) parsed.role = 'admin';
         if (!parsed.users) parsed.users = structuredClone(DEFAULT_STATE.users);
+        if (!parsed.onboardings) parsed.onboardings = structuredClone(DEFAULT_STATE.onboardings);
         if (typeof parsed.sidebarOpen !== 'boolean') parsed.sidebarOpen = true;
         return parsed;
       } catch {
@@ -900,6 +1065,7 @@
       dashboard: 'Executive Command Center',
       assets: 'Hardware Asset Lifecycle',
       clients: 'Corporate Clients & SLA Contracts',
+      onboarding: 'Client Onboarding & Agreements',
       billing: 'GST Invoicing & Billing Engine',
       tickets: 'Service Desk & RMA Tracker',
       users: 'User Management & RBAC',
@@ -931,6 +1097,7 @@
       if (tab === 'dashboard') renderDashboard();
       if (tab === 'assets') renderAssets();
       if (tab === 'clients') renderClients();
+      if (tab === 'onboarding') renderOnboarding();
       if (tab === 'billing') renderInvoices();
       if (tab === 'tickets') renderTickets();
       if (tab === 'users') renderUsers();
@@ -946,6 +1113,7 @@
     function updateBadges() {
       document.getElementById('nav-asset-count').textContent = state.assets.length;
       document.getElementById('nav-client-count').textContent = state.clients.length;
+      const onbEl = document.getElementById('nav-onb-count'); if (onbEl) onbEl.textContent = state.onboardings.length;
       document.getElementById('nav-user-count').textContent = state.users.length;
       const overdue = state.invoices.filter(i => i.status === 'Overdue').length;
       const odEl = document.getElementById('nav-overdue-count');
@@ -1696,6 +1864,167 @@
         </div>
       `).join('') || '<div class="text-xs text-slate-400">No critical alerts.</div>';
       openDrawer();
+    }
+
+    // Client Onboarding & Agreement Email Dispatch
+    function renderOnboarding() {
+      const tb = document.getElementById('onboarding-tbody');
+      if (!tb) return;
+      tb.innerHTML = state.onboardings.map(o => {
+        const doneDocs = Object.values(o.docs).filter(Boolean).length;
+        const stBadge = o.status === 'Onboarded' ? 'bg-emerald-50 text-emerald-700' : o.status === 'Agreement Sent' ? 'bg-indigo-50 text-indigo-700' : 'bg-amber-50 text-amber-700';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-900">${o.company}</div>
+              <div class="text-[11px] text-slate-500">${o.contact} • ${o.email}</div>
+            </td>
+            <td class="py-3 px-4">
+              <div class="font-medium text-slate-800">${o.scope}</div>
+              <div class="text-[11px] text-slate-500">${o.tenure} mo • ${fmtINR(o.rent)}/mo • SLA: ${o.sla}</div>
+            </td>
+            <td class="py-3 px-4 font-semibold text-slate-700">${doneDocs} / 4 verified</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${stBadge}">${o.status}</span></td>
+            <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+              <button onclick="openAgreementModal('${o.id}')" class="px-2.5 py-1 rounded-md bg-brand-600 text-white text-[11px] font-semibold">Agreement & Mail</button>
+              ${o.status !== 'Onboarded' ? `<button onclick="completeOnboarding('${o.id}')" class="px-2.5 py-1 rounded-md border border-emerald-200 bg-emerald-50 text-emerald-700 text-[11px] font-semibold">Activate Client</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openOnboardingModal() { openModal('onboarding-modal'); }
+
+    function submitOnboarding(e) {
+      e.preventDefault();
+      const o = {
+        id: 'ONB-' + Math.floor(300 + Math.random() * 699),
+        company: document.getElementById('onb-company').value,
+        contact: document.getElementById('onb-contact').value,
+        email: document.getElementById('onb-email').value,
+        phone: document.getElementById('onb-phone').value,
+        gstin: document.getElementById('onb-gstin').value,
+        city: document.getElementById('onb-city').value,
+        scope: document.getElementById('onb-scope').value,
+        tenure: +document.getElementById('onb-tenure').value,
+        rent: +document.getElementById('onb-rent').value,
+        deposit: +document.getElementById('onb-deposit').value,
+        sla: document.getElementById('onb-sla').value,
+        docs: {
+          gst: document.getElementById('doc-gst').checked,
+          pan: document.getElementById('doc-pan').checked,
+          po: document.getElementById('doc-pan').checked && document.getElementById('doc-po').checked,
+          addr: document.getElementById('doc-addr').checked
+        },
+        status: 'Pending Agreement',
+        date: new Date().toISOString().split('T')[0]
+      };
+      state.onboardings.unshift(o);
+      saveState();
+      closeModal('onboarding-modal');
+      e.target.reset();
+      renderOnboarding();
+      openAgreementModal(o.id);
+      toast('Onboarding created — ready to email agreement');
+    }
+
+    function buildAgreementEmailText(o) {
+      return `Dear ${o.contact},
+
+Welcome to ${state.org.name}! We are pleased to share your Master IT Rental Agreement (${o.id}) for review and confirmation.
+
+Agreement Summary:
+- Client: ${o.company} (GSTIN: ${o.gstin})
+- Equipment Scope: ${o.scope}
+- Tenure: ${o.tenure} Months
+- Monthly Rental: ${fmtINR(o.rent)} + 18% GST
+- Refundable Security Deposit: ${fmtINR(o.deposit)}
+- SLA Tier: ${o.sla}
+
+Please reply with a signed copy of the attached PDF agreement and your PO (if pending) so we can schedule hardware dispatch.
+
+Best regards,
+${state.org.name}
+${state.org.email} | ${state.org.phone}`;
+    }
+
+    function openAgreementModal(id) {
+      const o = state.onboardings.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('agreement-preview-area').innerHTML = `
+        <div class="flex justify-between items-start border-b border-slate-200 pb-4">
+          <div>
+            <div class="text-lg font-extrabold text-slate-900">MASTER IT RENTAL AGREEMENT</div>
+            <div class="text-slate-500">Ref: <b>${o.id}</b> • Date: ${o.date}</div>
+          </div>
+          <div class="text-right text-[11px]">
+            <div class="font-bold text-slate-900">${state.org.name}</div>
+            <div class="text-slate-500">GSTIN: ${state.org.gstin}</div>
+          </div>
+        </div>
+        <p>This Master IT Rental Agreement is entered into between <b>${state.org.name}</b> ("Lessor") and <b>${o.company}</b> ("Lessee", GSTIN: <b>${o.gstin}</b>), represented by <b>${o.contact}</b> (${o.email}, ${o.phone}), located in <b>${o.city}</b>.</p>
+        <table class="w-full border border-slate-200 text-xs">
+          <tbody class="divide-y divide-slate-200">
+            <tr><td class="p-2.5 bg-slate-50 font-semibold w-44">Equipment Scope</td><td class="p-2.5">${o.scope}</td></tr>
+            <tr><td class="p-2.5 bg-slate-50 font-semibold">Rental Tenure</td><td class="p-2.5">${o.tenure} Months</td></tr>
+            <tr><td class="p-2.5 bg-slate-50 font-semibold">Monthly Rent (Excl. GST)</td><td class="p-2.5 font-bold">${fmtINR(o.rent)} (+ 18% GST)</td></tr>
+            <tr><td class="p-2.5 bg-slate-50 font-semibold">Security Deposit</td><td class="p-2.5">${fmtINR(o.deposit)} (Refundable on return)</td></tr>
+            <tr><td class="p-2.5 bg-slate-50 font-semibold">Support SLA</td><td class="p-2.5">${o.sla}</td></tr>
+          </tbody>
+        </table>
+        <div class="space-y-1.5 text-[11px] text-slate-600">
+          <div><b>1. Payment Terms:</b> Monthly invoices are raised in advance and payable within 15 days.</div>
+          <div><b>2. Hardware Care & RMA:</b> Lessor provides replacement support as per the ${o.sla} SLA for hardware faults; physical/liquid damage is billed to Lessee at actuals.</div>
+          <div><b>3. Ownership:</b> All hardware remains the sole property of ${state.org.name}.</div>
+        </div>
+        <div class="grid grid-cols-2 gap-8 pt-6 border-t border-slate-200">
+          <div><div class="h-8 border-b border-slate-300"></div><div class="font-semibold mt-1">For ${state.org.name}</div></div>
+          <div><div class="h-8 border-b border-slate-300"></div><div class="font-semibold mt-1">For ${o.company} (${o.contact})</div></div>
+        </div>
+      `;
+
+      const emailBody = buildAgreementEmailText(o);
+      document.getElementById('btn-agr-mailto').onclick = () => {
+        o.status = 'Agreement Sent';
+        saveState();
+        renderOnboarding();
+        const subject = encodeURIComponent(`Master IT Rental Agreement (${o.id}) — ${o.company}`);
+        const body = encodeURIComponent(emailBody);
+        window.location.href = `mailto:${o.email}?subject=${subject}&body=${body}`;
+        toast(`Opening mail app for ${o.email}`);
+      };
+      document.getElementById('btn-agr-copy').onclick = () => {
+        navigator.clipboard?.writeText(emailBody);
+        toast('Agreement email text copied!');
+      };
+      openModal('agreement-modal');
+    }
+
+    function printAgreement() {
+      const content = document.getElementById('agreement-preview-area').innerHTML;
+      const win = window.open('', '_blank', 'width=800,height=900');
+      win.document.write(`<html><head><title>Master IT Rental Agreement</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="p-10 font-sans text-xs">${content}</body></html>`);
+      win.document.close();
+      setTimeout(() => win.print(), 400);
+    }
+
+    function completeOnboarding(id) {
+      const o = state.onboardings.find(x => x.id === id);
+      if (!o) return;
+      o.status = 'Onboarded';
+      state.clients.unshift({
+        id: 'CL-' + Math.floor(200 + Math.random() * 799),
+        name: o.company,
+        contact: o.contact,
+        phone: o.phone,
+        gstin: o.gstin,
+        city: o.city,
+        sla: o.sla
+      });
+      saveState();
+      renderOnboarding();
+      toast(`${o.company} activated as a Corporate Client!`);
     }
 
     // Helpers
