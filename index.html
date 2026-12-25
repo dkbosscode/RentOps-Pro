@@ -170,6 +170,9 @@
         <i data-lucide="receipt-indian-rupee" class="w-4 h-4 shrink-0"></i> GST Billing
         <span id="nav-overdue-count" class="ml-auto text-[11px] bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded-full hidden">0</span>
       </button>
+      <button data-tab="reports" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
+        <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i> Asset Reports
+      </button>
 
       <div id="nav-support-header" class="px-3 pt-4 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Support & System</div>
       <button data-tab="tickets" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
@@ -475,6 +478,50 @@
                 </tr>
               </thead>
               <tbody id="invoices-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= ASSET & ALLOCATION REPORTS TAB ================= -->
+      <section id="tab-reports" class="tab-panel hidden space-y-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Asset Allocation, Assignment & Return Reports</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Complete audit of every device: allotted customer, per-device rate, assignment date, and return date.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="rep-client-filter" onchange="renderReports()" class="px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white">
+              <option value="">All Customers</option>
+            </select>
+            <select id="rep-event-filter" onchange="renderReports()" class="px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white">
+              <option value="">All Events</option>
+              <option value="Allocated">Currently Allocated</option>
+              <option value="Returned">Returned</option>
+              <option value="Available">Available / Unassigned</option>
+            </select>
+            <button onclick="exportReportsCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div id="reports-summary" class="grid grid-cols-1 sm:grid-cols-4 gap-4"></div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                  <th class="py-3 px-4">Asset / Config</th>
+                  <th class="py-3 px-4">Customer</th>
+                  <th class="py-3 px-4">Agreed Rate/Mo</th>
+                  <th class="py-3 px-4">Assigned Date</th>
+                  <th class="py-3 px-4">Returned Date</th>
+                  <th class="py-3 px-4">Status</th>
+                </tr>
+              </thead>
+              <tbody id="reports-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
             </table>
           </div>
         </div>
@@ -828,18 +875,43 @@
     </div>
   </div>
 
-  <!-- ================= ALLOCATE ASSET MODAL ================= -->
+  <!-- ================= ALLOCATE ASSET MODAL (COSTING + DATES) ================= -->
   <div id="allocate-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4">
-      <h3 class="text-sm font-bold text-slate-900">Allocate Asset to Client</h3>
-      <input type="hidden" id="alloc-asset-id" />
-      <div class="text-xs">
-        <label class="block font-semibold mb-1">Select Corporate Client</label>
-        <select id="alloc-client-select" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"></select>
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-5 space-y-4">
+      <div>
+        <h3 class="text-sm font-bold text-slate-900">Allocate Asset & Set Rental Terms</h3>
+        <p id="alloc-asset-meta" class="text-[11px] text-slate-500 mt-0.5"></p>
       </div>
-      <div class="flex justify-end gap-2">
+      <input type="hidden" id="alloc-asset-id" />
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Corporate Client *</label>
+          <select id="alloc-client-select" onchange="syncAllocRateFromClient()" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Agreed Rate / Device / Mo (₹) *</label>
+            <input id="alloc-rate-input" type="number" min="0" required class="w-full px-3 py-2 border border-slate-200 rounded-lg font-bold" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Allocation Date *</label>
+            <input id="alloc-date-input" type="date" required class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Billing Period Start</label>
+            <input id="alloc-bill-start" type="date" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Billing Period End</label>
+            <input id="alloc-bill-end" type="date" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
         <button onclick="closeModal('allocate-modal')" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-200">Cancel</button>
-        <button onclick="confirmAllocate()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-brand-600 text-white">Allocate</button>
+        <button onclick="confirmAllocate()" class="px-4 py-2 text-xs font-semibold rounded-lg bg-brand-600 text-white">Confirm Allocation</button>
       </div>
     </div>
   </div>
@@ -924,6 +996,21 @@
             </thead>
             <tbody id="inv-items-tbody" class="divide-y divide-slate-100"></tbody>
           </table>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Bill Period Start</label>
+            <input id="inv-period-start" type="date" onchange="loadClientConfigItems()" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Bill Period End</label>
+            <input id="inv-period-end" type="date" onchange="loadClientConfigItems()" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Discount (₹)</label>
+            <input id="inv-discount-amt" type="number" min="0" value="0" oninput="previewGST()" class="w-full px-3 py-2 border border-slate-200 rounded-lg font-semibold text-emerald-700" />
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3 items-center">
@@ -1090,13 +1177,13 @@
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium z-[60] hidden flex items-center gap-2"></div>
 
   <script>
-    const STORAGE_KEY = 'rentops_pro_state_v6';
+    const STORAGE_KEY = 'rentops_pro_state_v7';
     const ROLE_CONFIG = {
       admin: {
         label: 'Executive / Director (Admin)',
         short: 'Admin',
         desc: 'Full access to all modules, user management & billing.',
-        tabs: ['dashboard', 'assets', 'clients', 'onboarding', 'billing', 'tickets', 'users', 'logs', 'automation', 'settings'],
+        tabs: ['dashboard', 'assets', 'clients', 'onboarding', 'billing', 'reports', 'tickets', 'users', 'logs', 'automation', 'settings'],
         defaultTab: 'dashboard',
         canAddAsset: true,
         canAllocate: true,
@@ -1116,7 +1203,7 @@
         label: 'Accounts & Billing',
         short: 'Finance',
         desc: 'GST invoicing, payment tracking & client billing 360°.',
-        tabs: ['billing', 'clients'],
+        tabs: ['billing', 'reports', 'clients'],
         defaultTab: 'billing',
         canAddAsset: false,
         canAllocate: false,
@@ -1184,6 +1271,11 @@
         { id: 'CL-103', name: 'Vanguard Logistics', contact: 'Arjun Mehta', phone: '+91 9871122334', gstin: '09AACCV7712M1Z3', city: 'Greater Noida', sla: '8-hr Onsite' },
         { id: 'CL-104', name: 'Zenith Healthcare Labs', contact: 'Dr. Kavita Rao', phone: '+91 9899001122', gstin: '07AAECZ3390P1Z4', city: 'New Delhi', sla: '4-hr Critical' }
       ],
+      allocationHistory: [
+        { id: 'HIST-1', assetId: 'AS-1', tag: 'LAP-101', model: 'Dell Latitude 5440', ram: '16GB DDR4', clientId: 'CL-101', clientName: 'Apex FinTech Solutions', rate: 3200, assignedDate: '2026-12-01', returnedDate: null, status: 'Allocated' },
+        { id: 'HIST-2', assetId: 'AS-2', tag: 'LAP-102', model: 'HP EliteBook 840 G10', ram: '32GB DDR5', clientId: 'CL-102', clientName: 'NexGen BPO Services', rate: 4200, assignedDate: '2026-12-01', returnedDate: null, status: 'Allocated' },
+        { id: 'HIST-3', assetId: 'AS-5', tag: 'NET-401', model: 'Cisco Catalyst 9200L', ram: '48-Port PoE+', clientId: 'CL-103', clientName: 'Vanguard Logistics', rate: 7500, assignedDate: '2026-11-05', returnedDate: '2026-12-18', status: 'Returned' }
+      ],
       assets: [
         { id: 'AS-1', tag: 'LAP-101', category: 'Laptop', brand: 'Dell', model: 'Latitude 5440', cpu: 'i7 13th Gen', ram: '16GB DDR4', storage: '512GB NVMe', purchaseYear: 2024, serial: 'DL5440-9012', cost: 78000, recovered: 54000, rent: 3200, status: 'Rented', condition: 'Good', note: 'Battery health ≥88%, charger included', clientId: 'CL-101', logs: ['Allocated to Apex FinTech Solutions', 'QC Passed & OS Imaged'] },
         { id: 'AS-2', tag: 'LAP-102', category: 'Laptop', brand: 'HP', model: 'EliteBook 840 G10', cpu: 'i7 13th Gen', ram: '32GB DDR5', storage: '1TB NVMe', purchaseYear: 2026, serial: 'HP840-3321', cost: 92000, recovered: 46000, rent: 4200, status: 'Rented', condition: 'New', note: 'Brand new unit with OEM warranty', clientId: 'CL-102', logs: ['Allocated to NexGen BPO Services'] },
@@ -1232,6 +1324,7 @@
         if (!parsed.loginLogs) parsed.loginLogs = structuredClone(DEFAULT_STATE.loginLogs);
         if (!parsed.defaultConfigRates) parsed.defaultConfigRates = structuredClone(DEFAULT_STATE.defaultConfigRates);
         if (!parsed.clientRateCards) parsed.clientRateCards = structuredClone(DEFAULT_STATE.clientRateCards);
+        if (!parsed.allocationHistory) parsed.allocationHistory = structuredClone(DEFAULT_STATE.allocationHistory);
         if (typeof parsed.sidebarOpen !== 'boolean') parsed.sidebarOpen = true;
         return parsed;
       } catch {
@@ -1334,6 +1427,7 @@
       clients: 'Corporate Clients & SLA Contracts',
       onboarding: 'Client Onboarding & Agreements',
       billing: 'GST Invoicing & Billing Engine',
+      reports: 'Asset Allocation & Return Reports',
       tickets: 'Service Desk & RMA Tracker',
       users: 'User Management & RBAC',
       logs: 'Login Logs & Active Sessions',
@@ -1367,6 +1461,7 @@
       if (tab === 'clients') renderClients();
       if (tab === 'onboarding') renderOnboarding();
       if (tab === 'billing') renderInvoices();
+      if (tab === 'reports') renderReports();
       if (tab === 'tickets') renderTickets();
       if (tab === 'users') renderUsers();
       if (tab === 'logs') renderLogs();
@@ -1733,34 +1828,105 @@
     }
 
     function openAllocateModal(assetId) {
+      const a = getAsset(assetId);
+      if (!a) return;
+      const today = new Date().toISOString().split('T')[0];
+      const monthEnd = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split('T')[0];
       document.getElementById('alloc-asset-id').value = assetId;
+      document.getElementById('alloc-asset-meta').textContent = `${a.tag} • ${a.brand || ''} ${a.model} • ${a.ram || ''}`;
       document.getElementById('alloc-client-select').innerHTML = state.clients.map(c => `<option value="${c.id}">${c.name} (${c.city})</option>`).join('');
+      document.getElementById('alloc-date-input').value = today;
+      document.getElementById('alloc-bill-start').value = today;
+      document.getElementById('alloc-bill-end').value = monthEnd;
+      syncAllocRateFromClient();
       openModal('allocate-modal');
+    }
+
+    function syncAllocRateFromClient() {
+      const assetId = document.getElementById('alloc-asset-id').value;
+      const clientId = document.getElementById('alloc-client-select').value;
+      const a = getAsset(assetId);
+      if (!a) return;
+      const tier = normalizeRamTier(a.ram);
+      const rate = state.clientRateCards?.[clientId]?.[tier] ?? a.rent ?? 1800;
+      document.getElementById('alloc-rate-input').value = rate;
     }
 
     function confirmAllocate() {
       const assetId = document.getElementById('alloc-asset-id').value;
       const clientId = document.getElementById('alloc-client-select').value;
+      const rate = +(document.getElementById('alloc-rate-input').value || 0);
+      const allocDate = document.getElementById('alloc-date-input').value || new Date().toISOString().split('T')[0];
+      const billStart = document.getElementById('alloc-bill-start').value || allocDate;
+      const billEnd = document.getElementById('alloc-bill-end').value || allocDate;
       const a = getAsset(assetId);
       const c = getClient(clientId);
+      const tier = normalizeRamTier(a.ram);
+
       a.status = 'Rented';
       a.clientId = clientId;
-      a.logs.unshift(`Allocated to ${c.name} on ${new Date().toLocaleDateString('en-IN')}`);
+      a.rent = rate;
+      a.assignedDate = allocDate;
+      a.billingStart = billStart;
+      a.billingEnd = billEnd;
+      a.returnedDate = null;
+      if (!state.clientRateCards[clientId]) state.clientRateCards[clientId] = {};
+      state.clientRateCards[clientId][tier] = rate;
+      a.logs.unshift(`Allocated to ${c.name} on ${allocDate} @ ${fmtINR(rate)}/mo`);
+
+      state.allocationHistory.unshift({
+        id: 'HIST-' + Date.now(),
+        assetId: a.id,
+        tag: a.tag,
+        model: `${a.brand ? a.brand + ' ' : ''}${a.model}`,
+        ram: a.ram || tier,
+        clientId: c.id,
+        clientName: c.name,
+        rate,
+        assignedDate: allocDate,
+        returnedDate: null,
+        status: 'Allocated'
+      });
+
       saveState();
       closeModal('allocate-modal');
       renderAssets();
-      toast(`${a.tag} allocated to ${c.name}`);
+      toast(`${a.tag} allocated to ${c.name} @ ${fmtINR(rate)}/mo`);
     }
 
     function returnAsset(id) {
       const a = getAsset(id);
-      const prev = getClient(a.clientId)?.name || 'Client';
+      const prevClientId = a.clientId;
+      const prev = getClient(prevClientId)?.name || 'Client';
+      const retDate = new Date().toISOString().split('T')[0];
       a.status = 'Available';
       a.clientId = null;
-      a.logs.unshift(`Returned from ${prev} on ${new Date().toLocaleDateString('en-IN')}`);
+      a.returnedDate = retDate;
+      a.logs.unshift(`Returned from ${prev} on ${retDate}`);
+
+      const openHist = state.allocationHistory.find(h => h.assetId === id && h.status === 'Allocated');
+      if (openHist) {
+        openHist.returnedDate = retDate;
+        openHist.status = 'Returned';
+      } else {
+        state.allocationHistory.unshift({
+          id: 'HIST-' + Date.now(),
+          assetId: a.id,
+          tag: a.tag,
+          model: `${a.brand ? a.brand + ' ' : ''}${a.model}`,
+          ram: a.ram || '',
+          clientId: prevClientId,
+          clientName: prev,
+          rate: a.rent,
+          assignedDate: a.assignedDate || '2026-12-01',
+          returnedDate: retDate,
+          status: 'Returned'
+        });
+      }
+
       saveState();
       renderAssets();
-      toast(`${a.tag} marked as Available`);
+      toast(`${a.tag} returned on ${retDate}`);
     }
 
     function submitNewAsset(e) {
@@ -1997,31 +2163,67 @@
       toast('Customer rate card saved!');
     }
 
+    function calcProrationFactor(assignedDate, returnedDate, periodStart, periodEnd) {
+      if (!periodStart || !periodEnd) return 1;
+      const pStart = new Date(periodStart + 'T00:00:00');
+      const pEnd = new Date(periodEnd + 'T00:00:00');
+      if (isNaN(pStart) || isNaN(pEnd) || pEnd < pStart) return 1;
+      const totalDays = Math.max(1, Math.round((pEnd - pStart) / 86400000) + 1);
+      const aStart = assignedDate ? new Date(assignedDate + 'T00:00:00') : pStart;
+      const aEnd = returnedDate ? new Date(returnedDate + 'T00:00:00') : pEnd;
+      const effStart = aStart > pStart ? aStart : pStart;
+      const effEnd = aEnd < pEnd ? aEnd : pEnd;
+      const activeDays = Math.max(0, Math.round((effEnd - effStart) / 86400000) + 1);
+      return Math.min(1, activeDays / totalDays);
+    }
+
     function openInvoiceModal() {
+      const now = new Date();
+      const pStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+      const pEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
       document.getElementById('inv-client-select').innerHTML = state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       document.getElementById('inv-due-date').value = new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0];
+      document.getElementById('inv-period-start').value = pStart;
+      document.getElementById('inv-period-end').value = pEnd;
+      document.getElementById('inv-discount-amt').value = 0;
       loadClientConfigItems();
       openModal('invoice-modal');
     }
 
     function loadClientConfigItems() {
       const clientId = document.getElementById('inv-client-select')?.value;
-      const rented = state.assets.filter(a => a.status === 'Rented' && a.clientId === clientId);
+      const pStart = document.getElementById('inv-period-start')?.value;
+      const pEnd = document.getElementById('inv-period-end')?.value;
+      const eligible = state.allocationHistory.filter(h => {
+        if (h.clientId !== clientId) return false;
+        if (!pStart || !pEnd) return h.status === 'Allocated';
+        const aStart = h.assignedDate || pStart;
+        const aEnd = h.returnedDate || pEnd;
+        return aStart <= pEnd && aEnd >= pStart;
+      });
+
       const groups = {};
-      rented.forEach(a => {
-        const key = normalizeRamTier(a.ram);
-        groups[key] = (groups[key] || 0) + 1;
+      eligible.forEach(h => {
+        const key = normalizeRamTier(h.ram);
+        const factor = calcProrationFactor(h.assignedDate, h.returnedDate, pStart, pEnd);
+        const baseRate = state.clientRateCards?.[clientId]?.[key] ?? h.rate ?? getClientConfigRate(clientId, key);
+        const proratedRate = Math.round(baseRate * factor);
+        if (!groups[key]) groups[key] = { qty: 0, rateSum: 0 };
+        groups[key].qty += 1;
+        groups[key].rateSum += proratedRate;
       });
 
       const tbody = document.getElementById('inv-items-tbody');
       const keys = Object.keys(groups);
+      tbody.innerHTML = '';
       if (!keys.length) {
-        tbody.innerHTML = '';
         addInvoiceLineRow('RAM-16GB', 5, getClientConfigRate(clientId, 'RAM-16GB'));
         addInvoiceLineRow('RAM-32GB', 3, getClientConfigRate(clientId, 'RAM-32GB'));
       } else {
-        tbody.innerHTML = '';
-        keys.forEach(k => addInvoiceLineRow(k, groups[k], getClientConfigRate(clientId, k)));
+        keys.forEach(k => {
+          const avgRate = Math.round(groups[k].rateSum / groups[k].qty);
+          addInvoiceLineRow(k, groups[k].qty, avgRate);
+        });
       }
       recalcInvoiceFromItems();
     }
@@ -2068,11 +2270,14 @@
     }
 
     function previewGST() {
-      const base = +document.getElementById('inv-base-amt').value || 0;
-      const half = Math.round(base * 0.09);
-      const total = Math.round(base + half * 2);
+      const rawBase = +document.getElementById('inv-base-amt').value || 0;
+      const discount = Math.min(rawBase, Math.max(0, +(document.getElementById('inv-discount-amt')?.value || 0)));
+      const taxable = Math.max(0, rawBase - discount);
+      const half = Math.round(taxable * 0.09);
+      const total = Math.round(taxable + half * 2);
       document.getElementById('inv-gst-preview').innerHTML = `
-        <div class="flex justify-between"><span>CGST 9% + SGST 9%</span><span>${fmtINR(half * 2)}</span></div>
+        <div class="flex justify-between text-emerald-700"><span>Discount</span><span>-${fmtINR(discount)}</span></div>
+        <div class="flex justify-between"><span>GST 18%</span><span>${fmtINR(half * 2)}</span></div>
         <div class="flex justify-between font-bold text-slate-900"><span>Grand Total</span><span>${fmtINR(total)}</span></div>
       `;
     }
@@ -2081,16 +2286,22 @@
       e.preventDefault();
       const clientId = document.getElementById('inv-client-select').value;
       const items = collectInvoiceItems();
-      const base = items.length ? items.reduce((s, x) => s + x.amount, 0) : (+document.getElementById('inv-base-amt').value || 0);
-      // Persist custom rates back to clientRateCards
+      const rawBase = items.length ? items.reduce((s, x) => s + x.amount, 0) : (+document.getElementById('inv-base-amt').value || 0);
+      const discount = Math.min(rawBase, Math.max(0, +(document.getElementById('inv-discount-amt')?.value || 0)));
+      const base = Math.max(0, rawBase - discount);
+
       if (!state.clientRateCards[clientId]) state.clientRateCards[clientId] = {};
       items.forEach(it => { state.clientRateCards[clientId][it.configKey] = it.unitRate; });
 
       state.invoices.unshift({
         id: 'INV-2026-' + Math.floor(200 + Math.random() * 799),
         clientId,
+        rawBase,
+        discount,
         base,
         items,
+        periodStart: document.getElementById('inv-period-start')?.value || '',
+        periodEnd: document.getElementById('inv-period-end')?.value || '',
         dueDate: document.getElementById('inv-due-date').value,
         paid: 0,
         status: 'Pending'
@@ -2099,6 +2310,59 @@
       closeModal('invoice-modal');
       renderInvoices();
       toast('Config-based GST Invoice generated!');
+    }
+
+    // Asset & Allocation Reports
+    function renderReports() {
+      const sel = document.getElementById('rep-client-filter');
+      if (sel) {
+        const cur = sel.value;
+        sel.innerHTML = '<option value="">All Customers</option>' + state.clients.map(c => `<option value="${c.id}" ${c.id===cur?'selected':''}>${c.name}</option>`).join('');
+      }
+      const clientFilter = sel?.value || '';
+      const eventFilter = document.getElementById('rep-event-filter')?.value || '';
+
+      let rows = (state.allocationHistory || []).map(h => ({ ...h }));
+      if (eventFilter === 'Available') {
+        rows = state.assets.filter(a => a.status === 'Available').map(a => ({
+          id: a.id, tag: a.tag, model: `${a.brand ? a.brand + ' ' : ''}${a.model}`, ram: a.ram || '',
+          clientId: null, clientName: 'Unassigned', rate: a.rent, assignedDate: a.assignedDate || '—',
+          returnedDate: a.returnedDate || '—', status: 'Available'
+        }));
+      }
+      if (clientFilter) rows = rows.filter(r => r.clientId === clientFilter);
+      if (eventFilter === 'Allocated') rows = rows.filter(r => r.status === 'Allocated');
+      if (eventFilter === 'Returned') rows = rows.filter(r => r.status === 'Returned');
+
+      const allocCnt = state.allocationHistory.filter(h => h.status === 'Allocated').length;
+      const retCnt = state.allocationHistory.filter(h => h.status === 'Returned').length;
+      const availCnt = state.assets.filter(a => a.status === 'Available').length;
+      document.getElementById('reports-summary').innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"><div class="text-[11px] font-semibold text-slate-500">Total Fleet</div><div class="text-xl font-extrabold mt-1">${state.assets.length}</div></div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"><div class="text-[11px] font-semibold text-slate-500">Allocated</div><div class="text-xl font-extrabold text-indigo-600 mt-1">${allocCnt}</div></div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"><div class="text-[11px] font-semibold text-slate-500">Returned</div><div class="text-xl font-extrabold text-amber-600 mt-1">${retCnt}</div></div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"><div class="text-[11px] font-semibold text-slate-500">Available</div><div class="text-xl font-extrabold text-emerald-600 mt-1">${availCnt}</div></div>
+      `;
+
+      document.getElementById('reports-tbody').innerHTML = rows.map(r => {
+        const badge = r.status === 'Allocated' ? 'bg-indigo-50 text-indigo-700' : r.status === 'Returned' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4"><div class="font-bold text-slate-900">${r.tag} • ${r.model}</div><div class="text-[11px] text-slate-500">${r.ram || ''}</div></td>
+            <td class="py-3 px-4 font-medium">${r.clientName}</td>
+            <td class="py-3 px-4 font-semibold">${fmtINR(r.rate)}/mo</td>
+            <td class="py-3 px-4 text-slate-600">${r.assignedDate || '—'}</td>
+            <td class="py-3 px-4 text-slate-600">${r.returnedDate || 'Active'}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badge}">${r.status}</span></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-400">No records match the selected filters.</td></tr>';
+    }
+
+    function exportReportsCSV() {
+      const rows = [['Asset Tag','Model','Config','Customer','Monthly Rate','Assigned Date','Returned Date','Status']];
+      (state.allocationHistory || []).forEach(r => rows.push([r.tag, `"${r.model}"`, `"${r.ram || ''}"`, `"${r.clientName}"`, r.rate, r.assignedDate || '', r.returnedDate || '', r.status]));
+      downloadCSV(rows, 'rentops_asset_allocation_report.csv');
     }
 
     function markPaid(id) {
@@ -2163,6 +2427,7 @@
             ${(i.items && i.items.length
               ? i.items.map(it => `<tr><td class="p-2.5 border-b border-slate-100">${it.configKey} Rental</td><td class="p-2.5 text-right border-b border-slate-100">${it.qty}</td><td class="p-2.5 text-right border-b border-slate-100">${fmtINR(it.unitRate)}</td><td class="p-2.5 text-right border-b border-slate-100">${fmtINR(it.amount)}</td></tr>`).join('')
               : `<tr><td class="p-2.5 border-b border-slate-100" colspan="3">Corporate IT Hardware Rental Charges (Monthly)</td><td class="p-2.5 text-right border-b border-slate-100">${fmtINR(i.base)}</td></tr>`)}
+            ${(i.discount && i.discount > 0) ? `<tr><td class="p-2.5 border-b border-slate-100 text-emerald-700" colspan="3">Discount Applied</td><td class="p-2.5 text-right border-b border-slate-100 text-emerald-700">-${fmtINR(i.discount)}</td></tr>` : ''}
             <tr><td class="p-2.5 border-b border-slate-100" colspan="3">CGST @ 9%</td><td class="p-2.5 text-right border-b border-slate-100">${fmtINR(half)}</td></tr>
             <tr><td class="p-2.5 border-b border-slate-100" colspan="3">SGST @ 9%</td><td class="p-2.5 text-right border-b border-slate-100">${fmtINR(half)}</td></tr>
             <tr class="bg-slate-50 font-bold"><td class="p-2.5" colspan="3">Grand Total</td><td class="p-2.5 text-right">${fmtINR(total)}</td></tr>
