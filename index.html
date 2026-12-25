@@ -141,7 +141,7 @@
         </div>
         <div>
           <div class="text-white font-bold tracking-tight text-sm leading-tight">RentOps <span class="text-brand-400">Pro</span></div>
-          <div class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">IT Rental ERP <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono text-[9px] font-bold">v2.7.0</span></div>
+          <div class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">IT Rental ERP <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono text-[9px] font-bold">v2.8.0</span></div>
         </div>
       </div>
       <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-800 text-slate-400" title="Hide Navigation">
@@ -152,7 +152,7 @@
     <nav class="flex-1 overflow-y-auto custom-scroll py-4 px-3 space-y-1">
       <div class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Operations</div>
       <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors bg-brand-600 text-white">
-        <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i> Executive Center
+        <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i> Role Dashboard
       </button>
       <button data-tab="assets" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
         <i data-lucide="laptop" class="w-4 h-4 shrink-0"></i> Asset Lifecycle
@@ -251,7 +251,7 @@
 
         <button onclick="switchTab('help')" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold transition-colors" title="Help & App Info">
           <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
-          <span>v2.7.0</span>
+          <span>v2.8.0</span>
         </button>
 
         <button id="btn-alerts" onclick="toggleNotifications()" class="relative p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors" title="Alerts">
@@ -295,47 +295,7 @@
 
         <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4"></div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-            <div class="flex items-center justify-between mb-4">
-              <div>
-                <h2 class="text-sm font-bold text-slate-900">Revenue vs. Collections (₹)</h2>
-                <p class="text-xs text-slate-500">6-month billing performance trend</p>
-              </div>
-              <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">+14.2% QoQ</span>
-            </div>
-            <div class="h-64"><canvas id="chart-revenue"></canvas></div>
-          </div>
-
-          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-            <div class="mb-4">
-              <h2 class="text-sm font-bold text-slate-900">Revenue Mix by Category</h2>
-              <p class="text-xs text-slate-500">Active monthly rental value</p>
-            </div>
-            <div class="h-64 flex items-center justify-center"><canvas id="chart-category"></canvas></div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-            <div class="mb-4">
-              <h2 class="text-sm font-bold text-slate-900">Fleet Health & Status</h2>
-              <p class="text-xs text-slate-500">Real-time hardware allocation breakdown</p>
-            </div>
-            <div class="h-56"><canvas id="chart-fleet"></canvas></div>
-          </div>
-
-          <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
-            <div class="flex items-center justify-between mb-4">
-              <div>
-                <h2 class="text-sm font-bold text-slate-900">Risk & Renewal Radar</h2>
-                <p class="text-xs text-slate-500">Overdue invoices, open RMAs, and upcoming renewals</p>
-              </div>
-              <button onclick="switchTab('billing')" class="text-xs font-semibold text-brand-600 hover:text-brand-700">View Billing →</button>
-            </div>
-            <div id="radar-list" class="space-y-2.5 flex-1 overflow-y-auto max-h-56 custom-scroll"></div>
-          </div>
-        </div>
+        <div id="role-dashboard-content" class="space-y-5"></div>
       </section>
 
       <!-- ================= ASSETS TAB ================= -->
@@ -845,7 +805,7 @@
             </div>
           </div>
           <div class="flex flex-col sm:items-end text-xs space-y-1">
-            <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono font-bold">Version: <span id="help-version-text">v2.7.0</span></span>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono font-bold">Version: <span id="help-version-text">v2.8.0</span></span>
             <span class="text-slate-400">Updated On: <b id="help-updated-text" class="text-slate-200">25 Dec 2026</b></span>
           </div>
         </div>
@@ -1453,7 +1413,7 @@
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium z-[110] hidden flex items-center gap-2"></div>
 
   <script>
-    const APP_VERSION = 'v2.7.0';
+    const APP_VERSION = 'v2.8.0';
     const APP_UPDATED_ON = '25 Dec 2026';
     const STORAGE_KEY = 'rentops_pro_state_v7';
     const ROLE_CONFIG = {
@@ -1700,7 +1660,7 @@
 
     // Navigation
     const TAB_TITLES = {
-      dashboard: 'Executive Command Center',
+      dashboard: 'Role Dashboard',
       assets: 'Hardware Asset Lifecycle',
       bulkalloc: 'Bulk Asset Allocation Desk',
       clients: 'Corporate Clients & SLA Contracts',
@@ -1771,67 +1731,93 @@
       document.getElementById('nav-ticket-count').textContent = openTkts;
     }
 
-    // Dashboard
+    // Role & Permission-Based Dashboard
     function renderDashboard() {
-      const mrr = state.assets.filter(a => a.status === 'Rented').reduce((s, a) => s + a.rent, 0);
+      const role = state.role;
+      const cfg = ROLE_CONFIG[role] || ROLE_CONFIG.admin;
+      const canBilling = cfg.tabs.includes('billing');
+      const canAssets = cfg.tabs.includes('assets');
+      const canTickets = cfg.tabs.includes('tickets');
+      const canUsers = cfg.tabs.includes('users');
+      const canLogs = cfg.tabs.includes('logs');
+      const canOnboarding = cfg.tabs.includes('onboarding');
+
       const rented = state.assets.filter(a => a.status === 'Rented').length;
       const avail = state.assets.filter(a => a.status === 'Available').length;
+      const maint = state.assets.filter(a => a.status === 'Maintenance').length;
       const util = state.assets.length ? Math.round((rented / state.assets.length) * 100) : 0;
+      const mrr = state.assets.filter(a => a.status === 'Rented').reduce((s, a) => s + a.rent, 0);
       const overdueAmt = state.invoices.filter(i => i.status === 'Overdue').reduce((s, i) => s + (i.base * 1.18 - i.paid), 0);
       const openTkts = state.tickets.filter(t => t.status !== 'Resolved').length;
-
-      const kpis = [
-        { label: 'Active MRR', val: fmtINR(mrr), sub: 'Excl. 18% GST', icon: 'indian-rupee', color: 'text-emerald-600 bg-emerald-50' },
-        { label: 'Utilization', val: util + '%', sub: `${rented} / ${state.assets.length} deployed`, icon: 'activity', color: 'text-indigo-600 bg-indigo-50' },
-        { label: 'Available Stock', val: avail, sub: 'Ready to dispatch', icon: 'package-check', color: 'text-sky-600 bg-sky-50' },
-        { label: 'Overdue Dues', val: fmtINR(overdueAmt), sub: 'Incl. 18% GST', icon: 'alert-triangle', color: 'text-rose-600 bg-rose-50' },
-        { label: 'Active Clients', val: state.clients.length, sub: 'Enterprise SLAs', icon: 'building-2', color: 'text-violet-600 bg-violet-50' },
-        { label: 'Open RMAs', val: openTkts, sub: 'In service queue', icon: 'wrench', color: 'text-amber-600 bg-amber-50' }
-      ];
+      const activeUsers = state.users.filter(u => u.status === 'Active').length;
+      const activeSessions = (state.activeSessions || []).length;
+      const pendingOnb = (state.onboardings || []).filter(o => o.status !== 'Onboarded').length;
 
       const roleMeta = {
         admin: {
-          heading: 'Executive Command Center — Full Portfolio View',
-          sub: 'MRR, utilization, overdue GST dues, onboarding pipeline, and open RMAs.',
+          heading: 'Admin Permission Dashboard',
+          sub: 'All permitted modules active: Fleet, Billing, Onboarding, Users, Sessions & Audit Logs.',
           actions: `
-            <button onclick="switchTab('bulkalloc')" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Bulk Allocate</button>
-            <button onclick="openInvoiceModal()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-semibold">New GST Invoice</button>
+            <button onclick="switchTab('users')" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Manage Users</button>
+            <button onclick="switchTab('logs')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-semibold">Active Sessions</button>
           `
         },
         ops: {
-          heading: 'IT Ops Enhanced Dashboard — Fleet & Allocations',
-          sub: 'Focus on available stock, active deployments, bulk allocations, and RMA turnarounds.',
+          heading: 'IT Ops Dashboard (Asset & Allocation Permissions)',
+          sub: 'Financial billing & user admin panels are hidden by your role permissions.',
           actions: `
             <button onclick="switchTab('bulkalloc')" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Bulk Allocate</button>
             <button onclick="openBulkAddModal()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Bulk Add Assets</button>
           `
         },
         finance: {
-          heading: 'Accounts & Billing Dashboard — Collections & GST',
-          sub: 'Track active MRR, overdue dues, invoice settlements, and customer rate cards.',
+          heading: 'Finance Dashboard (GST Billing & Client Permissions)',
+          sub: 'Hardware allocations, RMA queues & system logs are hidden by your role permissions.',
           actions: `
             <button onclick="openInvoiceModal()" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Generate GST Invoice</button>
             <button onclick="switchTab('reports')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-semibold">Asset Reports</button>
           `
         },
         support: {
-          heading: 'Service Desk Dashboard — RMA & Hardware Health',
-          sub: 'Monitor open RMAs, maintenance stock, and assigned client hardware.',
+          heading: 'Service Desk Dashboard (RMA & Hardware View Permissions)',
+          sub: 'Billing, rate cards, onboarding & user management are hidden by your role permissions.',
           actions: `
             <button onclick="openTicketModal()" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Log RMA Ticket</button>
             <button onclick="switchTab('assets')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-semibold">View Fleet</button>
           `
         }
-      }[state.role] || { heading: 'Enhanced Dashboard', sub: '', actions: '' };
+      }[role] || { heading: 'Role Dashboard', sub: '', actions: '' };
 
-      const hEl = document.getElementById('dash-role-heading');
-      const sEl = document.getElementById('dash-role-sub');
-      const aEl = document.getElementById('dash-quick-actions');
-      if (hEl) hEl.textContent = roleMeta.heading;
-      if (sEl) sEl.textContent = roleMeta.sub;
-      if (aEl) aEl.innerHTML = roleMeta.actions;
+      document.getElementById('dash-role-heading').textContent = roleMeta.heading;
+      document.getElementById('dash-role-sub').textContent = roleMeta.sub;
+      document.getElementById('dash-quick-actions').innerHTML = roleMeta.actions;
 
-      document.getElementById('kpi-grid').innerHTML = kpis.map(k => `
+      // KPIs strictly filtered by role permissions
+      const kpis = [];
+      if (canBilling) {
+        kpis.push({ label: 'Active MRR', val: fmtINR(mrr), sub: 'Excl. 18% GST', icon: 'indian-rupee', color: 'text-emerald-600 bg-emerald-50' });
+        kpis.push({ label: 'Overdue Dues', val: fmtINR(overdueAmt), sub: 'Incl. 18% GST', icon: 'alert-triangle', color: 'text-rose-600 bg-rose-50' });
+      }
+      if (canAssets) {
+        kpis.push({ label: 'Utilization', val: util + '%', sub: `${rented} / ${state.assets.length} deployed`, icon: 'activity', color: 'text-indigo-600 bg-indigo-50' });
+        kpis.push({ label: 'Available Stock', val: avail, sub: `${maint} in maintenance`, icon: 'package-check', color: 'text-sky-600 bg-sky-50' });
+      }
+      if (canOnboarding) {
+        kpis.push({ label: 'Pending Onboarding', val: pendingOnb, sub: 'Agreements & KYC', icon: 'clipboard-check', color: 'text-violet-600 bg-violet-50' });
+      }
+      if (canTickets) {
+        kpis.push({ label: 'Open RMAs', val: openTkts, sub: 'In service queue', icon: 'wrench', color: 'text-amber-600 bg-amber-50' });
+      }
+      if (canUsers) {
+        kpis.push({ label: 'Active Users', val: activeUsers, sub: `${state.users.length} total accounts`, icon: 'users', color: 'text-indigo-600 bg-indigo-50' });
+      }
+      if (canLogs) {
+        kpis.push({ label: 'Live Sessions', val: activeSessions, sub: 'IP & location tracked', icon: 'shield-alert', color: 'text-emerald-600 bg-emerald-50' });
+      }
+
+      const kpiGrid = document.getElementById('kpi-grid');
+      kpiGrid.className = `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-${Math.min(6, Math.max(2, kpis.length))} gap-4`;
+      kpiGrid.innerHTML = kpis.map(k => `
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition-shadow">
           <div class="flex items-center justify-between mb-2">
             <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">${k.label}</span>
@@ -1842,45 +1828,79 @@
         </div>
       `).join('');
 
-      const radarItems = [];
-      state.invoices.filter(i => i.status === 'Overdue' || i.status === 'Partial').forEach(i => {
-        const c = getClient(i.clientId);
-        const bal = Math.round(i.base * 1.18 - i.paid);
-        radarItems.push({
-          tone: i.status === 'Overdue' ? 'rose' : 'amber',
-          icon: 'receipt-indian-rupee',
-          title: `${i.id} — ${c ? c.name : 'Client'} (${i.status})`,
-          sub: `Balance ${fmtINR(bal)} • Due ${i.dueDate}`,
-          action: `<button onclick="switchTab('billing')" class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-white border border-slate-200 hover:bg-slate-50">Collect</button>`
-        });
-      });
-      state.tickets.filter(t => t.status !== 'Resolved').forEach(t => {
-        const a = getAsset(t.assetId);
-        radarItems.push({
-          tone: 'amber',
-          icon: 'wrench',
-          title: `${t.id}: ${a ? a.tag : ''} — ${t.issue}`,
-          sub: `Priority: ${t.priority} • Status: ${t.status}`,
-          action: `<button onclick="switchTab('tickets')" class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-white border border-slate-200 hover:bg-slate-50">Track</button>`
-        });
-      });
+      // Role-specific widgets (no executive revenue/collection charts for non-billing roles)
+      const body = document.getElementById('role-dashboard-content');
+      const blocks = [];
 
-      document.getElementById('radar-list').innerHTML = radarItems.length ? radarItems.map(r => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-lg border border-${r.tone}-100 bg-${r.tone}-50/50">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-8 h-8 rounded-lg bg-${r.tone}-100 text-${r.tone}-600 flex items-center justify-center shrink-0">
-              <i data-lucide="${r.icon}" class="w-4 h-4"></i>
+      if (role === 'admin') {
+        blocks.push(`
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <div><h2 class="text-sm font-bold text-slate-900">Revenue vs. Collections (₹)</h2><p class="text-xs text-slate-500">6-month billing trend</p></div>
+                <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">+14.2% QoQ</span>
+              </div>
+              <div class="h-64"><canvas id="chart-revenue"></canvas></div>
             </div>
-            <div class="min-w-0">
-              <div class="text-xs font-semibold text-slate-900 truncate">${r.title}</div>
-              <div class="text-[11px] text-slate-500">${r.sub}</div>
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+              <div class="mb-4"><h2 class="text-sm font-bold text-slate-900">Revenue Mix by Category</h2><p class="text-xs text-slate-500">Active monthly rental value</p></div>
+              <div class="h-64 flex items-center justify-center"><canvas id="chart-category"></canvas></div>
             </div>
           </div>
-          ${r.action}
-        </div>
-      `).join('') : `<div class="text-xs text-slate-400 text-center py-8">All clear! No overdue invoices or open RMAs.</div>`;
+        `);
+      }
 
-      renderCharts(mrr);
+      if (canAssets) {
+        const recentAlloc = (state.allocationHistory || []).slice(0, 5);
+        blocks.push(`
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            ${role === 'admin' ? `<div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm"><div class="mb-4"><h2 class="text-sm font-bold text-slate-900">Fleet Health</h2><p class="text-xs text-slate-500">Rented vs. Available vs. RMA</p></div><div class="h-56"><canvas id="chart-fleet"></canvas></div></div>` : ''}
+            <div class="${role === 'admin' ? 'lg:col-span-2' : 'lg:col-span-3'} bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <div><h2 class="text-sm font-bold text-slate-900">Recent Asset Assignments & Returns</h2><p class="text-xs text-slate-500">Permitted fleet activity</p></div>
+                <button onclick="switchTab('reports')" class="text-xs font-semibold text-brand-600 hover:underline">Full Report →</button>
+              </div>
+              <div class="divide-y divide-slate-100 text-xs">
+                ${recentAlloc.map(h => `<div class="py-2.5 flex items-center justify-between gap-3"><div><b>${h.tag}</b> • ${h.model} → <span class="text-slate-700">${h.clientName}</span></div><span class="text-[11px] font-semibold text-slate-500">${h.status} (${h.assignedDate})</span></div>`).join('') || '<div class="py-4 text-slate-400">No recent allocations.</div>'}
+              </div>
+            </div>
+          </div>
+        `);
+      }
+
+      if (canBilling && role !== 'admin') {
+        const pendingInvs = state.invoices.filter(i => i.status !== 'Paid');
+        blocks.push(`
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div><h2 class="text-sm font-bold text-slate-900">Invoices Requiring Collection</h2><p class="text-xs text-slate-500">Overdue, pending, and partial GST invoices</p></div>
+              <button onclick="switchTab('billing')" class="text-xs font-semibold text-brand-600 hover:underline">Open GST Billing →</button>
+            </div>
+            <div class="divide-y divide-slate-100 text-xs">
+              ${pendingInvs.map(i => `<div class="py-2.5 flex items-center justify-between gap-3"><div><b>${i.id}</b> • ${getClient(i.clientId)?.name || 'Client'}</div><span class="font-bold text-rose-700">${fmtINR(i.base * 1.18 - i.paid)} due (${i.status})</span></div>`).join('') || '<div class="py-4 text-emerald-700">All invoices paid.</div>'}
+            </div>
+          </div>
+        `);
+      }
+
+      if (canTickets && role === 'support') {
+        const openList = state.tickets.filter(t => t.status !== 'Resolved');
+        blocks.push(`
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <div><h2 class="text-sm font-bold text-slate-900">Assigned RMA & Support Queue</h2><p class="text-xs text-slate-500">Active tickets for your service desk</p></div>
+              <button onclick="switchTab('tickets')" class="text-xs font-semibold text-brand-600 hover:underline">Open Service Desk →</button>
+            </div>
+            <div class="divide-y divide-slate-100 text-xs">
+              ${openList.map(t => `<div class="py-2.5 flex items-center justify-between gap-3"><div><b>${t.id}</b> • ${getAsset(t.assetId)?.tag || ''} — ${t.issue}</div><span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold">${t.priority} • ${t.status}</span></div>`).join('') || '<div class="py-4 text-slate-400">No open tickets.</div>'}
+            </div>
+          </div>
+        `);
+      }
+
+      body.innerHTML = blocks.join('');
+      if (role === 'admin') renderCharts(mrr);
+      lucide.createIcons();
     }
 
     function renderCharts(mrr) {
@@ -1888,7 +1908,12 @@
       if (charts.cat) charts.cat.destroy();
       if (charts.flt) charts.flt.destroy();
 
-      charts.rev = new Chart(document.getElementById('chart-revenue'), {
+      const revEl = document.getElementById('chart-revenue');
+      const catEl = document.getElementById('chart-category');
+      const fltEl = document.getElementById('chart-fleet');
+      if (!revEl || !catEl || !fltEl) return;
+
+      charts.rev = new Chart(revEl, {
         type: 'bar',
         data: {
           labels: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
@@ -1902,7 +1927,7 @@
 
       const cats = ['Laptop', 'Server', 'Firewall', 'Networking'];
       const catVals = cats.map(c => state.assets.filter(a => a.category === c && a.status === 'Rented').reduce((s, a) => s + a.rent, 0));
-      charts.cat = new Chart(document.getElementById('chart-category'), {
+      charts.cat = new Chart(catEl, {
         type: 'doughnut',
         data: {
           labels: cats,
@@ -1911,7 +1936,7 @@
         options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
       });
 
-      charts.flt = new Chart(document.getElementById('chart-fleet'), {
+      charts.flt = new Chart(fltEl, {
         type: 'polarArea',
         data: {
           labels: ['Rented', 'Available', 'Maintenance'],
