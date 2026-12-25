@@ -1436,7 +1436,7 @@
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium z-[60] hidden flex items-center gap-2"></div>
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium z-[110] hidden flex items-center gap-2"></div>
 
   <script>
     const APP_VERSION = 'v2.6.0';
@@ -3280,12 +3280,11 @@ ${state.org.email} | ${state.org.phone}`;
     }
 
     function fillBulkSampleRows() {
-      document.getElementById('bulk-csv-text').value =
-        'LAP-301,Laptop,Dell,Latitude 5440,DL301-9981,i7 13th Gen,16GB DDR5,512GB NVMe,2025,New,78000,,OEM warranty active
-' +
-        'LAP-302,Laptop,HP,EliteBook 840 G10,HP302-1122,i7 13th Gen,32GB DDR5,1TB NVMe,2024,Good,92000,3800,Battery >=90%
-' +
-        'SRV-301,Server,Dell,PowerEdge R650,PE650-4401,Dual Xeon Silver,128GB ECC,4x 1.92TB SSD,2024,Good,390000,,Rack ready';
+      document.getElementById('bulk-csv-text').value = [
+        'LAP-301,Laptop,Dell,Latitude 5440,DL301-9981,i7 13th Gen,16GB DDR5,512GB NVMe,2025,New,78000,,OEM warranty active',
+        'LAP-302,Laptop,HP,EliteBook 840 G10,HP302-1122,i7 13th Gen,32GB DDR5,1TB NVMe,2024,Good,92000,3800,Battery >=90%',
+        'SRV-301,Server,Dell,PowerEdge R650,PE650-4401,Dual Xeon Silver,128GB ECC,4x 1.92TB SSD,2024,Good,390000,,Rack ready'
+      ].join('\n');
       parseBulkPreview();
     }
 
@@ -3526,13 +3525,15 @@ ${state.org.email} | ${state.org.phone}`;
       const user = state.users.find(u => u.email.toLowerCase() === email);
 
       if (!user) {
-        errEl.textContent = 'Email not registered. Contact your Admin to add this account in User Management.';
+        errEl.textContent = 'User Not registered. Contact your Admin to add this account in User Management.';
         errEl.classList.remove('hidden');
+        toast('User Not registered');
         return;
       }
       if (user.status !== 'Active') {
         errEl.textContent = 'This account is suspended. Please contact your Administrator.';
         errEl.classList.remove('hidden');
+        toast('Account suspended');
         return;
       }
 
