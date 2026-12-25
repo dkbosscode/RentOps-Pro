@@ -58,7 +58,7 @@
       </div>
       <div>
         <div class="text-white font-bold tracking-tight text-sm leading-tight">RentOps <span class="text-brand-400">Pro</span></div>
-        <div class="text-[11px] text-slate-400 font-medium">IT Rental ERP</div>
+        <div class="text-[11px] text-slate-400 font-medium">IT Rental ERP • RBAC</div>
       </div>
     </div>
 
@@ -80,7 +80,7 @@
         <span id="nav-overdue-count" class="ml-auto text-[11px] bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded-full hidden">0</span>
       </button>
 
-      <div class="px-3 pt-4 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Support & System</div>
+      <div id="nav-support-header" class="px-3 pt-4 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Support & System</div>
       <button data-tab="tickets" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
         <i data-lucide="wrench" class="w-4 h-4"></i> Service Desk / RMA
         <span id="nav-ticket-count" class="ml-auto text-[11px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">0</span>
@@ -93,16 +93,19 @@
       </button>
     </nav>
 
-    <div class="p-4 border-t border-slate-800/80">
-      <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center font-bold text-xs">EX</div>
-        <div class="min-w-0">
-          <div class="text-xs font-semibold text-white truncate">Executive View</div>
-          <div class="text-[11px] text-emerald-400 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Local Sync Active
-          </div>
-        </div>
+    <!-- Role Switcher in Sidebar -->
+    <div class="p-3.5 border-t border-slate-800/80 bg-slate-900/60 space-y-2">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Active Role (Demo)</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
       </div>
+      <select id="sidebar-role-select" onchange="setRole(this.value)" class="w-full px-2.5 py-2 rounded-lg bg-slate-800 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+        <option value="admin">Executive / Director (Admin)</option>
+        <option value="ops">IT Ops / Asset Manager</option>
+        <option value="finance">Accounts & Billing</option>
+        <option value="support">Service Desk / RMA</option>
+      </select>
+      <div id="role-desc-sidebar" class="text-[11px] text-slate-400 px-1 leading-snug">Full access to all modules & analytics.</div>
     </div>
   </aside>
 
@@ -110,40 +113,48 @@
   <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
     <!-- Top Bar -->
     <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between gap-4 shrink-0">
-      <div class="flex items-center gap-3">
-        <h1 id="page-title" class="text-lg font-bold text-slate-900">Executive Command Center</h1>
-        <span class="hidden sm:inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
-          FY 2026-27
+      <div class="flex items-center gap-3 min-w-0">
+        <h1 id="page-title" class="text-lg font-bold text-slate-900 truncate">Executive Command Center</h1>
+        <span id="role-badge-header" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span id="role-badge-text">Admin</span>
         </span>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2.5 shrink-0">
         <button onclick="openCmdK()" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-slate-500 text-xs font-medium transition-colors border border-slate-200">
           <i data-lucide="search" class="w-3.5 h-3.5"></i>
           <span>Quick Search...</span>
           <kbd class="ml-2 px-1.5 py-0.5 text-[10px] font-semibold bg-white border border-slate-300 rounded text-slate-600">Ctrl K</kbd>
         </button>
 
-        <button onclick="toggleNotifications()" class="relative p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors" title="Alerts">
+        <button id="btn-alerts" onclick="toggleNotifications()" class="relative p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors" title="Alerts">
           <i data-lucide="bell" class="w-4 h-4"></i>
           <span id="notif-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
         </button>
 
-        <button onclick="openModal('asset-modal')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition-colors">
+        <button id="btn-header-add-asset" onclick="openModal('asset-modal')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition-colors">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Asset
         </button>
       </div>
     </header>
+
+    <!-- Role Info Banner (visible for non-admin demo roles) -->
+    <div id="role-banner" class="hidden px-6 py-2 bg-amber-50 border-b border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-2">
+        <i data-lucide="eye" class="w-3.5 h-3.5 text-amber-600"></i>
+        <span id="role-banner-text">Viewing as restricted role.</span>
+      </div>
+      <button onclick="setRole('admin')" class="text-xs font-semibold text-brand-700 hover:underline whitespace-nowrap">Switch back to Admin</button>
+    </div>
 
     <!-- Scrollable Body -->
     <main class="flex-1 overflow-y-auto custom-scroll p-6 space-y-6">
 
       <!-- ================= DASHBOARD TAB ================= -->
       <section id="tab-dashboard" class="tab-panel space-y-6">
-        <!-- KPI Cards -->
         <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4"></div>
 
-        <!-- Charts Row -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-4">
@@ -165,7 +176,6 @@
           </div>
         </div>
 
-        <!-- Bottom Row: Fleet Health + Risk & Renewal Radar -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
             <div class="mb-4">
@@ -243,7 +253,7 @@
           <div class="flex items-center gap-2">
             <button onclick="setClientView('cards')" id="btn-view-cards" class="px-3 py-2 text-xs font-semibold rounded-lg bg-brand-50 text-brand-700 border border-brand-200">Cards</button>
             <button onclick="setClientView('table')" id="btn-view-table" class="px-3 py-2 text-xs font-semibold rounded-lg bg-white text-slate-600 border border-slate-200">Table</button>
-            <button onclick="openModal('client-modal')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">
+            <button id="btn-add-client" onclick="openModal('client-modal')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Client
             </button>
           </div>
@@ -584,8 +594,52 @@
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium z-[60] hidden flex items-center gap-2"></div>
 
   <script>
-    const STORAGE_KEY = 'rentops_pro_state_v2';
+    const STORAGE_KEY = 'rentops_pro_state_v3';
+    const ROLE_CONFIG = {
+      admin: {
+        label: 'Executive / Director (Admin)',
+        short: 'Admin',
+        desc: 'Full access to all modules, billing, automation & settings.',
+        tabs: ['dashboard', 'assets', 'clients', 'billing', 'tickets', 'automation', 'settings'],
+        defaultTab: 'dashboard',
+        canAddAsset: true,
+        canAllocate: true,
+        canAddClient: true
+      },
+      ops: {
+        label: 'IT Ops / Asset Manager',
+        short: 'IT Ops',
+        desc: 'Hardware inventory, allocations, returns & RMA tracking.',
+        tabs: ['assets', 'clients', 'tickets'],
+        defaultTab: 'assets',
+        canAddAsset: true,
+        canAllocate: true,
+        canAddClient: false
+      },
+      finance: {
+        label: 'Accounts & Billing',
+        short: 'Finance',
+        desc: 'GST invoicing, payment tracking & client billing 360°.',
+        tabs: ['billing', 'clients'],
+        defaultTab: 'billing',
+        canAddAsset: false,
+        canAllocate: false,
+        canAddClient: true
+      },
+      support: {
+        label: 'Service Desk / RMA',
+        short: 'Support',
+        desc: 'Support tickets, warranty RMAs & hardware timelines.',
+        tabs: ['tickets', 'assets'],
+        defaultTab: 'tickets',
+        canAddAsset: false,
+        canAllocate: false,
+        canAddClient: false
+      }
+    };
+
     const DEFAULT_STATE = {
+      role: 'admin',
       org: {
         name: 'RentOps IT Solutions Pvt. Ltd.',
         gstin: '09AABCR4521M1Z8',
@@ -639,7 +693,9 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : structuredClone(DEFAULT_STATE);
+        const parsed = raw ? JSON.parse(raw) : structuredClone(DEFAULT_STATE);
+        if (!parsed.role || !ROLE_CONFIG[parsed.role]) parsed.role = 'admin';
+        return parsed;
       } catch {
         return structuredClone(DEFAULT_STATE);
       }
@@ -670,6 +726,47 @@
       setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
+    // RBAC / Role Switching
+    function setRole(roleKey) {
+      if (!ROLE_CONFIG[roleKey]) return;
+      state.role = roleKey;
+      saveState();
+      applyRoleUI();
+      switchTab(ROLE_CONFIG[roleKey].defaultTab);
+      toast(`Switched role to ${ROLE_CONFIG[roleKey].label}`);
+    }
+
+    function applyRoleUI() {
+      const cfg = ROLE_CONFIG[state.role];
+      document.getElementById('sidebar-role-select').value = state.role;
+      document.getElementById('role-desc-sidebar').textContent = cfg.desc;
+      document.getElementById('role-badge-text').textContent = cfg.short;
+
+      // Toggle nav visibility
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const allowed = cfg.tabs.includes(btn.dataset.tab);
+        btn.classList.toggle('hidden', !allowed);
+      });
+
+      const showSupportHeader = cfg.tabs.some(t => ['tickets', 'automation', 'settings'].includes(t));
+      document.getElementById('nav-support-header').classList.toggle('hidden', !showSupportHeader);
+
+      // Action buttons visibility
+      document.getElementById('btn-header-add-asset').classList.toggle('hidden', !cfg.canAddAsset);
+      document.getElementById('btn-add-client').classList.toggle('hidden', !cfg.canAddClient);
+      document.getElementById('btn-alerts').classList.toggle('hidden', !cfg.tabs.includes('billing'));
+
+      // Banner for non-admin
+      const banner = document.getElementById('role-banner');
+      if (state.role === 'admin') {
+        banner.classList.add('hidden');
+      } else {
+        banner.classList.remove('hidden');
+        document.getElementById('role-banner-text').textContent = `Demo RBAC Active — Viewing as ${cfg.label}: ${cfg.desc}`;
+      }
+      lucide.createIcons();
+    }
+
     // Navigation
     const TAB_TITLES = {
       dashboard: 'Executive Command Center',
@@ -682,6 +779,10 @@
     };
 
     function switchTab(tab) {
+      const cfg = ROLE_CONFIG[state.role];
+      if (!cfg.tabs.includes(tab)) {
+        tab = cfg.defaultTab;
+      }
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('tab-' + tab).classList.remove('hidden');
       document.getElementById('page-title').textContent = TAB_TITLES[tab];
@@ -748,7 +849,6 @@
         </div>
       `).join('');
 
-      // Radar
       const radarItems = [];
       state.invoices.filter(i => i.status === 'Overdue' || i.status === 'Partial').forEach(i => {
         const c = getClient(i.clientId);
@@ -840,6 +940,7 @@
       const q = document.getElementById('asset-search').value.toLowerCase();
       const cat = document.getElementById('asset-filter-cat').value;
       const st = document.getElementById('asset-filter-status').value;
+      const canAlloc = ROLE_CONFIG[state.role].canAllocate;
 
       const list = state.assets.filter(a => {
         const cli = a.clientId ? (getClient(a.clientId)?.name || '').toLowerCase() : '';
@@ -868,9 +969,9 @@
             </td>
             <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
               <button onclick="openAssetDrawer('${a.id}')" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold">Timeline</button>
-              ${a.status === 'Available'
+              ${canAlloc && a.status === 'Available'
                 ? `<button onclick="openAllocateModal('${a.id}')" class="px-2.5 py-1 rounded-md bg-brand-600 text-white text-[11px] font-semibold">Allocate</button>`
-                : a.status === 'Rented'
+                : canAlloc && a.status === 'Rented'
                   ? `<button onclick="returnAsset('${a.id}')" class="px-2.5 py-1 rounded-md bg-slate-800 text-white text-[11px] font-semibold">Return</button>`
                   : ''}
             </td>
@@ -975,6 +1076,7 @@
       const q = document.getElementById('client-search').value.toLowerCase();
       const list = state.clients.filter(c => !q || c.name.toLowerCase().includes(q) || c.contact.toLowerCase().includes(q) || c.city.toLowerCase().includes(q) || c.gstin.toLowerCase().includes(q));
       const container = document.getElementById('clients-container');
+      const showBilling = ROLE_CONFIG[state.role].tabs.includes('billing');
 
       if (clientViewMode === 'cards') {
         container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">` + list.map(c => {
@@ -992,11 +1094,11 @@
               <div class="text-[11px] text-slate-500 font-mono">GSTIN: ${c.gstin}</div>
               <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-xs">
                 <div><span class="text-slate-400 block text-[10px]">Allotted Devices</span><span class="font-bold text-slate-900">${count} units</span></div>
-                <div><span class="text-slate-400 block text-[10px]">Monthly Rent</span><span class="font-bold text-emerald-600">${fmtINR(mrr)}</span></div>
+                <div><span class="text-slate-400 block text-[10px]">Monthly Rent</span><span class="font-bold text-emerald-600">${showBilling ? fmtINR(mrr) : 'Restricted'}</span></div>
               </div>
               <div class="flex items-center gap-2 pt-1">
                 <button onclick="openClientDrawer('${c.id}')" class="flex-1 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold">Client 360°</button>
-                <button onclick="copyWhatsApp('${c.id}')" class="px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold">WhatsApp</button>
+                ${showBilling ? `<button onclick="copyWhatsApp('${c.id}')" class="px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold">WhatsApp</button>` : ''}
               </div>
             </div>
           `;
@@ -1021,22 +1123,24 @@
       const c = getClient(id);
       const assets = state.assets.filter(a => a.clientId === id);
       const invs = state.invoices.filter(i => i.clientId === id);
+      const showBilling = ROLE_CONFIG[state.role].tabs.includes('billing');
       document.getElementById('drawer-title').textContent = c.name + ' — 360°';
       document.getElementById('drawer-body').innerHTML = `
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
           <div class="font-bold text-slate-900">${c.contact} • ${c.city}</div>
           <div class="text-slate-600">${c.phone}</div>
           <div class="font-mono text-slate-500">GSTIN: ${c.gstin}</div>
-          <div class="pt-2"><button onclick="copyWhatsApp('${c.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Copy WhatsApp Payment Reminder</button></div>
+          ${showBilling ? `<div class="pt-2"><button onclick="copyWhatsApp('${c.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Copy WhatsApp Payment Reminder</button></div>` : ''}
         </div>
         <div>
           <h4 class="text-xs font-bold mb-2">Allotted Hardware (${assets.length})</h4>
-          <div class="space-y-2">${assets.map(a => `<div class="p-2.5 rounded-lg border border-slate-200 flex justify-between text-xs"><div><b>${a.tag}</b> • ${a.model}</div><span class="font-semibold">${fmtINR(a.rent)}</span></div>`).join('') || '<div class="text-xs text-slate-400">No devices assigned.</div>'}</div>
+          <div class="space-y-2">${assets.map(a => `<div class="p-2.5 rounded-lg border border-slate-200 flex justify-between text-xs"><div><b>${a.tag}</b> • ${a.model}</div><span class="font-semibold">${showBilling ? fmtINR(a.rent) : a.status}</span></div>`).join('') || '<div class="text-xs text-slate-400">No devices assigned.</div>'}</div>
         </div>
+        ${showBilling ? `
         <div>
           <h4 class="text-xs font-bold mb-2">Invoices (${invs.length})</h4>
           <div class="space-y-2">${invs.map(i => `<div class="p-2.5 rounded-lg border border-slate-200 flex justify-between text-xs"><div><b>${i.id}</b> • ${i.status}</div><span class="font-semibold">${fmtINR(i.base * 1.18)}</span></div>`).join('') || '<div class="text-xs text-slate-400">No invoices yet.</div>'}</div>
-        </div>
+        </div>` : ''}
       `;
       openDrawer();
     }
@@ -1314,6 +1418,7 @@
     function resetDemoData() {
       state = structuredClone(DEFAULT_STATE);
       saveState();
+      applyRoleUI();
       switchTab('dashboard');
       toast('Factory demo data restored');
     }
@@ -1328,10 +1433,17 @@
     function closeCmdK() { document.getElementById('cmdk-modal').classList.add('hidden'); }
     function renderCmdK() {
       const q = document.getElementById('cmdk-input').value.toLowerCase();
+      const allowed = ROLE_CONFIG[state.role].tabs;
       const hits = [];
-      state.assets.forEach(a => { if (!q || a.tag.toLowerCase().includes(q) || a.model.toLowerCase().includes(q)) hits.push({ label: `Asset: ${a.tag} — ${a.model}`, fn: `closeCmdK();switchTab('assets');openAssetDrawer('${a.id}')` }); });
-      state.clients.forEach(c => { if (!q || c.name.toLowerCase().includes(q)) hits.push({ label: `Client: ${c.name} (${c.city})`, fn: `closeCmdK();switchTab('clients');openClientDrawer('${c.id}')` }); });
-      state.invoices.forEach(i => { if (!q || i.id.toLowerCase().includes(q)) hits.push({ label: `Invoice: ${i.id} — ${i.status}`, fn: `closeCmdK();switchTab('billing');openPrintInvoice('${i.id}')` }); });
+      if (allowed.includes('assets')) {
+        state.assets.forEach(a => { if (!q || a.tag.toLowerCase().includes(q) || a.model.toLowerCase().includes(q)) hits.push({ label: `Asset: ${a.tag} — ${a.model}`, fn: `closeCmdK();switchTab('assets');openAssetDrawer('${a.id}')` }); });
+      }
+      if (allowed.includes('clients')) {
+        state.clients.forEach(c => { if (!q || c.name.toLowerCase().includes(q)) hits.push({ label: `Client: ${c.name} (${c.city})`, fn: `closeCmdK();switchTab('clients');openClientDrawer('${c.id}')` }); });
+      }
+      if (allowed.includes('billing')) {
+        state.invoices.forEach(i => { if (!q || i.id.toLowerCase().includes(q)) hits.push({ label: `Invoice: ${i.id} — ${i.status}`, fn: `closeCmdK();switchTab('billing');openPrintInvoice('${i.id}')` }); });
+      }
       document.getElementById('cmdk-results').innerHTML = hits.slice(0, 12).map(h => `<button onclick="${h.fn}" class="w-full text-left px-3 py-2 rounded-lg hover:bg-indigo-50 text-slate-700 font-medium">${h.label}</button>`).join('') || `<div class="p-4 text-center text-slate-400">No matches found</div>`;
     }
     window.addEventListener('keydown', e => {
@@ -1374,7 +1486,8 @@
 
     // Init
     updateBadges();
-    switchTab('dashboard');
+    applyRoleUI();
+    switchTab(ROLE_CONFIG[state.role].defaultTab);
   </script>
 </body>
 </html>
