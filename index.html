@@ -2177,11 +2177,20 @@ ${state.org.email} | ${state.org.phone}`;
     }
 
     function printAgreement() {
-      const content = document.getElementById('agreement-preview-area').innerHTML;
-      const win = window.open('', '_blank', 'width=800,height=900');
-      win.document.write(`<html><head><title>Master IT Rental Agreement</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="p-10 font-sans text-xs">${content}</body></html>`);
+      const src = document.getElementById('agreement-preview-area');
+      if (!src) return;
+      const win = window.open('', '_blank', 'width=820,height=920');
+      if (!win) { toast('Please allow popups to print/save PDF'); return; }
+      win.document.open();
+      win.document.write(
+        '<!DOCTYPE html><html><head><title>Master IT Rental Agreement</title>' +
+        '<script src="https://cdn.tailwindcss.com"><' + '/script>' +
+        '<style>body{font-family:Inter,system-ui,sans-serif;padding:32px;color:#0f172a;font-size:12px}</style>' +
+        '</head><body>' + src.innerHTML + '</body></html>'
+      );
       win.document.close();
-      setTimeout(() => win.print(), 400);
+      win.focus();
+      setTimeout(() => win.print(), 500);
     }
 
     function completeOnboarding(id) {
