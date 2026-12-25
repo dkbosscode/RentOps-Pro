@@ -141,7 +141,7 @@
         </div>
         <div>
           <div class="text-white font-bold tracking-tight text-sm leading-tight">RentOps <span class="text-brand-400">Pro</span></div>
-          <div class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">IT Rental ERP <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono text-[9px] font-bold">v2.6.0</span></div>
+          <div class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">IT Rental ERP <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono text-[9px] font-bold">v2.7.0</span></div>
         </div>
       </div>
       <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-800 text-slate-400" title="Hide Navigation">
@@ -251,7 +251,7 @@
 
         <button onclick="switchTab('help')" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold transition-colors" title="Help & App Info">
           <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
-          <span>v2.6.0</span>
+          <span>v2.7.0</span>
         </button>
 
         <button id="btn-alerts" onclick="toggleNotifications()" class="relative p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors" title="Alerts">
@@ -279,6 +279,20 @@
 
       <!-- ================= DASHBOARD TAB ================= -->
       <section id="tab-dashboard" class="tab-panel space-y-6">
+        <!-- Enhanced Role-Aware Executive Strip -->
+        <div id="role-dashboard-strip" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div id="dash-role-heading" class="text-xs font-bold text-slate-900">Enhanced Role Dashboard</div>
+              <div id="dash-role-sub" class="text-[11px] text-slate-500 truncate">Live fleet, billing, RMA & onboarding telemetry.</div>
+            </div>
+          </div>
+          <div id="dash-quick-actions" class="flex flex-wrap items-center gap-2 text-xs"></div>
+        </div>
+
         <div id="kpi-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -831,7 +845,7 @@
             </div>
           </div>
           <div class="flex flex-col sm:items-end text-xs space-y-1">
-            <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono font-bold">Version: <span id="help-version-text">v2.6.0</span></span>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono font-bold">Version: <span id="help-version-text">v2.7.0</span></span>
             <span class="text-slate-400">Updated On: <b id="help-updated-text" class="text-slate-200">25 Dec 2026</b></span>
           </div>
         </div>
@@ -1439,7 +1453,7 @@
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium z-[110] hidden flex items-center gap-2"></div>
 
   <script>
-    const APP_VERSION = 'v2.6.0';
+    const APP_VERSION = 'v2.7.0';
     const APP_UPDATED_ON = '25 Dec 2026';
     const STORAGE_KEY = 'rentops_pro_state_v7';
     const ROLE_CONFIG = {
@@ -1457,7 +1471,7 @@
         label: 'IT Ops / Asset Manager',
         short: 'IT Ops',
         desc: 'Hardware inventory, allocations, returns & RMA tracking.',
-        tabs: ['assets', 'bulkalloc', 'clients', 'onboarding', 'tickets', 'help'],
+        tabs: ['dashboard', 'assets', 'bulkalloc', 'clients', 'onboarding', 'tickets', 'help'],
         defaultTab: 'assets',
         canAddAsset: true,
         canAllocate: true,
@@ -1467,7 +1481,7 @@
         label: 'Accounts & Billing',
         short: 'Finance',
         desc: 'GST invoicing, payment tracking & client billing 360°.',
-        tabs: ['billing', 'reports', 'clients', 'help'],
+        tabs: ['dashboard', 'billing', 'reports', 'clients', 'help'],
         defaultTab: 'billing',
         canAddAsset: false,
         canAllocate: false,
@@ -1477,7 +1491,7 @@
         label: 'Service Desk / RMA',
         short: 'Support',
         desc: 'Support tickets, warranty RMAs & hardware timelines.',
-        tabs: ['tickets', 'assets', 'help'],
+        tabs: ['dashboard', 'tickets', 'assets', 'help'],
         defaultTab: 'tickets',
         canAddAsset: false,
         canAllocate: false,
@@ -1774,6 +1788,48 @@
         { label: 'Active Clients', val: state.clients.length, sub: 'Enterprise SLAs', icon: 'building-2', color: 'text-violet-600 bg-violet-50' },
         { label: 'Open RMAs', val: openTkts, sub: 'In service queue', icon: 'wrench', color: 'text-amber-600 bg-amber-50' }
       ];
+
+      const roleMeta = {
+        admin: {
+          heading: 'Executive Command Center — Full Portfolio View',
+          sub: 'MRR, utilization, overdue GST dues, onboarding pipeline, and open RMAs.',
+          actions: `
+            <button onclick="switchTab('bulkalloc')" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Bulk Allocate</button>
+            <button onclick="openInvoiceModal()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-semibold">New GST Invoice</button>
+          `
+        },
+        ops: {
+          heading: 'IT Ops Enhanced Dashboard — Fleet & Allocations',
+          sub: 'Focus on available stock, active deployments, bulk allocations, and RMA turnarounds.',
+          actions: `
+            <button onclick="switchTab('bulkalloc')" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Bulk Allocate</button>
+            <button onclick="openBulkAddModal()" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Bulk Add Assets</button>
+          `
+        },
+        finance: {
+          heading: 'Accounts & Billing Dashboard — Collections & GST',
+          sub: 'Track active MRR, overdue dues, invoice settlements, and customer rate cards.',
+          actions: `
+            <button onclick="openInvoiceModal()" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Generate GST Invoice</button>
+            <button onclick="switchTab('reports')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-semibold">Asset Reports</button>
+          `
+        },
+        support: {
+          heading: 'Service Desk Dashboard — RMA & Hardware Health',
+          sub: 'Monitor open RMAs, maintenance stock, and assigned client hardware.',
+          actions: `
+            <button onclick="openTicketModal()" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white font-semibold">Log RMA Ticket</button>
+            <button onclick="switchTab('assets')" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-semibold">View Fleet</button>
+          `
+        }
+      }[state.role] || { heading: 'Enhanced Dashboard', sub: '', actions: '' };
+
+      const hEl = document.getElementById('dash-role-heading');
+      const sEl = document.getElementById('dash-role-sub');
+      const aEl = document.getElementById('dash-quick-actions');
+      if (hEl) hEl.textContent = roleMeta.heading;
+      if (sEl) sEl.textContent = roleMeta.sub;
+      if (aEl) aEl.innerHTML = roleMeta.actions;
 
       document.getElementById('kpi-grid').innerHTML = kpis.map(k => `
         <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition-shadow">
