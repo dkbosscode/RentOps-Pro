@@ -141,7 +141,7 @@
         </div>
         <div>
           <div class="text-white font-bold tracking-tight text-sm leading-tight">RentOps <span class="text-brand-400">Pro</span></div>
-          <div class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">IT Rental ERP <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono text-[9px] font-bold">v2.8.0</span></div>
+          <div class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">IT Rental ERP <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono text-[9px] font-bold">v2.9.0</span></div>
         </div>
       </div>
       <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-800 text-slate-400" title="Hide Navigation">
@@ -161,6 +161,10 @@
       <button data-tab="bulkalloc" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
         <i data-lucide="package-plus" class="w-4 h-4 shrink-0"></i> Bulk Allocation
         <span id="nav-avail-count" class="ml-auto text-[11px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full">0</span>
+      </button>
+      <button data-tab="procurement" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
+        <i data-lucide="shopping-cart" class="w-4 h-4 shrink-0"></i> Procurement & PO
+        <span id="nav-pr-count" class="ml-auto text-[11px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">0</span>
       </button>
       <button data-tab="clients" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
         <i data-lucide="building-2" class="w-4 h-4 shrink-0"></i> Clients & SLAs
@@ -251,7 +255,7 @@
 
         <button onclick="switchTab('help')" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold transition-colors" title="Help & App Info">
           <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
-          <span>v2.8.0</span>
+          <span>v2.9.0</span>
         </button>
 
         <button id="btn-alerts" onclick="toggleNotifications()" class="relative p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors" title="Alerts">
@@ -327,6 +331,7 @@
             <option>Rented</option>
             <option>Available</option>
             <option>Maintenance</option>
+            <option>Scrapped</option>
           </select>
           <button onclick="exportAssetsCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
@@ -439,6 +444,39 @@
                 </tr>
               </thead>
               <tbody id="ba-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PROCUREMENT & PO TAB ================= -->
+      <section id="tab-procurement" class="tab-panel hidden space-y-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Demand-Driven Procurement (PR → Approval → Quotes → PO → Receive)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Initiate customer-demand purchase requests, approve as Executive, compare vendor quotes, issue POs & import into Assets.</p>
+          </div>
+          <button onclick="openPRModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i> Initiate Purchase Request
+          </button>
+        </div>
+
+        <div id="pr-summary" class="grid grid-cols-1 sm:grid-cols-4 gap-4"></div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                  <th class="py-3 px-4">PR / Demand</th>
+                  <th class="py-3 px-4">Category / Spec</th>
+                  <th class="py-3 px-4">Qty & Est. Cost</th>
+                  <th class="py-3 px-4">Vendor Quote & PO</th>
+                  <th class="py-3 px-4">Stage</th>
+                  <th class="py-3 px-4 text-right">Workflow Actions</th>
+                </tr>
+              </thead>
+              <tbody id="procurement-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
             </table>
           </div>
         </div>
@@ -805,7 +843,7 @@
             </div>
           </div>
           <div class="flex flex-col sm:items-end text-xs space-y-1">
-            <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono font-bold">Version: <span id="help-version-text">v2.8.0</span></span>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono font-bold">Version: <span id="help-version-text">v2.9.0</span></span>
             <span class="text-slate-400">Updated On: <b id="help-updated-text" class="text-slate-200">25 Dec 2026</b></span>
           </div>
         </div>
@@ -1409,19 +1447,190 @@
     </div>
   </div>
 
+  <!-- ================= INITIATE PURCHASE REQUEST MODAL ================= -->
+  <div id="pr-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Initiate Acquisition Requirement (PR)</h3>
+        <button onclick="closeModal('pr-modal')" class="p-1 rounded hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="submitNewPR(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Customer Demand (Optional)</label>
+            <select id="pr-client-select" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"></select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Category *</label>
+            <select id="pr-category" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">
+              <option>Laptop</option><option>Server</option><option>Firewall</option><option>Networking</option><option>Monitor</option><option>UPS</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Brand *</label>
+            <input id="pr-brand" required value="Dell" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Model *</label>
+            <input id="pr-model" required placeholder="Latitude 5450 / PowerEdge R660" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">CPU *</label>
+            <input id="pr-cpu" required value="i7 14th Gen" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">RAM *</label>
+            <input id="pr-ram" required value="32GB DDR5" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Storage *</label>
+            <input id="pr-storage" required value="1TB NVMe" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">OS / OEM License *</label>
+            <input id="pr-os" required value="Windows 11 Pro (Inbuilt OEM)" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Quantity *</label>
+            <input id="pr-qty" type="number" min="1" required value="10" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Est. Unit Cost (₹) *</label>
+            <input id="pr-cost" type="number" min="0" required value="88000" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Justification / Needed-By Notes</label>
+          <input id="pr-notes" placeholder="e.g., Client onboarding batch starting Jan 2027" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('pr-modal')" class="px-4 py-2 rounded-lg border border-slate-200 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-brand-600 text-white font-semibold">Submit for Approval</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= UPGRADE ASSET MODAL (HW & OS/OEM) ================= -->
+  <div id="upgrade-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Upgrade Hardware / OS & OEM License</h3>
+        <button onclick="closeModal('upgrade-modal')" class="p-1 rounded hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input type="hidden" id="upg-asset-id" />
+      <form onsubmit="submitAssetUpgrade(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Upgrade Type *</label>
+            <select id="upg-type" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">
+              <option>Storage / Hard Disk Upgrade</option>
+              <option>RAM Upgrade</option>
+              <option>OS Version / Build Update</option>
+              <option>OEM / License Entitlement</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Upgrade Cost (₹)</label>
+            <input id="upg-cost" type="number" min="0" value="6500" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">New Storage / RAM Spec</label>
+            <input id="upg-storage" placeholder="e.g., 1TB NVMe / 32GB DDR5" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">OS Type & Version</label>
+            <input id="upg-os-ver" placeholder="e.g., Windows 11 Pro 24H2" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">License Type (Inbuilt OEM / Purchase / Volume)</label>
+          <select id="upg-lic-type" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">
+            <option>Inbuilt OEM</option>
+            <option>Purchased Retail/ESD</option>
+            <option>Volume / MAK</option>
+            <option>Customer BYOL</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('upgrade-modal')" class="px-4 py-2 rounded-lg border border-slate-200 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold">Apply Upgrade</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= SCRAP / END-OF-LIFE MODAL ================= -->
+  <div id="scrap-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-rose-700">Scrap / End-of-Life Disposal</h3>
+        <button onclick="closeModal('scrap-modal')" class="p-1 rounded hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <input type="hidden" id="scrap-asset-id" />
+      <form onsubmit="submitAssetScrap(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Scrap Reason *</label>
+          <select id="scrap-reason" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">
+            <option>End of Life (EoL)</option>
+            <option>Beyond Economical Repair</option>
+            <option>Severe Physical / Liquid Damage</option>
+            <option>Obsolete Configuration</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Data Wipe Method *</label>
+            <select id="scrap-wipe" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">
+              <option>NIST SP 800-88 Purge</option>
+              <option>Physical Drive Shred</option>
+              <option>Crypto Erase</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Wipe Certificate ID *</label>
+            <input id="scrap-cert" required placeholder="WIPE-2026-881" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">E-Waste Vendor</label>
+            <input id="scrap-vendor" value="EcoRecycle Certified India" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Salvage Recovery (₹)</label>
+            <input id="scrap-salvage" type="number" min="0" value="1500" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('scrap-modal')" class="px-4 py-2 rounded-lg border border-slate-200 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 text-white font-semibold">Confirm Scrap & Retire</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium z-[110] hidden flex items-center gap-2"></div>
 
   <script>
-    const APP_VERSION = 'v2.8.0';
+    const APP_VERSION = 'v2.9.0';
     const APP_UPDATED_ON = '25 Dec 2026';
-    const STORAGE_KEY = 'rentops_pro_state_v7';
+    const STORAGE_KEY = 'rentops_pro_state_v8';
     const ROLE_CONFIG = {
       admin: {
         label: 'Executive / Director (Admin)',
         short: 'Admin',
         desc: 'Full access to all modules, user management & billing.',
-        tabs: ['dashboard', 'assets', 'bulkalloc', 'clients', 'onboarding', 'billing', 'reports', 'tickets', 'users', 'logs', 'automation', 'settings', 'help'],
+        tabs: ['dashboard', 'assets', 'bulkalloc', 'procurement', 'clients', 'onboarding', 'billing', 'reports', 'tickets', 'users', 'logs', 'automation', 'settings', 'help'],
         defaultTab: 'dashboard',
         canAddAsset: true,
         canAllocate: true,
@@ -1431,7 +1640,7 @@
         label: 'IT Ops / Asset Manager',
         short: 'IT Ops',
         desc: 'Hardware inventory, allocations, returns & RMA tracking.',
-        tabs: ['dashboard', 'assets', 'bulkalloc', 'clients', 'onboarding', 'tickets', 'help'],
+        tabs: ['dashboard', 'assets', 'bulkalloc', 'procurement', 'clients', 'onboarding', 'tickets', 'help'],
         defaultTab: 'assets',
         canAddAsset: true,
         canAllocate: true,
@@ -1499,6 +1708,10 @@
         { id: 'USR-4', name: 'Rohan Malhotra', email: 'rohan.rma@rentopspro.in', dept: 'Service Desk', role: 'support', status: 'Active', lastActive: 'Yesterday' },
         { id: 'USR-5', name: 'Ankita Verma', email: 'ankita@rentopspro.in', dept: 'Accounts & GST', role: 'finance', status: 'Suspended', lastActive: '5 days ago' }
       ],
+      requisitions: [
+        { id: 'PR-401', clientId: 'CL-101', category: 'Laptop', brand: 'Dell', model: 'Latitude 5450', cpu: 'i7 14th Gen', ram: '32GB DDR5', storage: '1TB NVMe', os: 'Windows 11 Pro (Inbuilt OEM)', qty: 10, unitCost: 88000, vendor: ' Ingram Micro India', quoteRef: 'Q-991', poNumber: null, stage: 'Pending Approval', notes: 'Client expansion batch' },
+        { id: 'PR-402', clientId: 'CL-102', category: 'Server', brand: 'Dell', model: 'PowerEdge R660', cpu: 'Dual Xeon Silver', ram: '128GB ECC', storage: '4x 1.92TB SSD', os: 'Windows Server 2022 Std (Purchased OEM)', qty: 1, unitCost: 465000, vendor: 'Redington Enterprise', quoteRef: 'Q-994', poNumber: 'PO-2026-88', stage: 'PO Issued', notes: 'Ready to receive into inventory' }
+      ],
       onboardings: [
         { id: 'ONB-201', company: 'Horizon Tech Pvt. Ltd.', contact: 'Rahul Khanna', email: 'rahul@horizontech.in', phone: '+91 9811122334', gstin: '09AABCH4411K1Z2', city: 'Greater Noida', scope: '12x Dell Latitude Laptops, 1x FortiGate 100F', tenure: 12, rent: 48000, deposit: 48000, sla: 'Next-Day Swap', docs: { gst: true, pan: true, po: true, addr: true }, status: 'Agreement Sent', date: '2026-12-24' },
         { id: 'ONB-202', company: 'Crest Logistics India', contact: 'Pooja Nair', email: 'pooja@crestlogistics.in', phone: '+91 9822334455', gstin: '07AAECC9922L1Z7', city: 'Noida', scope: '1x Dell PowerEdge Server, 2x Cisco Switches', tenure: 24, rent: 36000, deposit: 72000, sla: '4-hr Critical', docs: { gst: true, pan: true, po: false, addr: true }, status: 'Pending KYC', date: '2026-12-25' }
@@ -1563,6 +1776,7 @@
         if (!parsed.defaultConfigRates) parsed.defaultConfigRates = structuredClone(DEFAULT_STATE.defaultConfigRates);
         if (!parsed.clientRateCards) parsed.clientRateCards = structuredClone(DEFAULT_STATE.clientRateCards);
         if (!parsed.allocationHistory) parsed.allocationHistory = structuredClone(DEFAULT_STATE.allocationHistory);
+        if (!parsed.requisitions) parsed.requisitions = structuredClone(DEFAULT_STATE.requisitions);
         if (typeof parsed.sidebarOpen !== 'boolean') parsed.sidebarOpen = true;
         return parsed;
       } catch {
@@ -1663,6 +1877,7 @@
       dashboard: 'Role Dashboard',
       assets: 'Hardware Asset Lifecycle',
       bulkalloc: 'Bulk Asset Allocation Desk',
+      procurement: 'Procurement, Quotes & POs',
       clients: 'Corporate Clients & SLA Contracts',
       onboarding: 'Client Onboarding & Agreements',
       billing: 'GST Invoicing & Billing Engine',
@@ -1699,6 +1914,7 @@
       if (tab === 'dashboard') renderDashboard();
       if (tab === 'assets') renderAssets();
       if (tab === 'bulkalloc') initBulkAllocation();
+      if (tab === 'procurement') renderProcurement();
       if (tab === 'clients') renderClients();
       if (tab === 'onboarding') renderOnboarding();
       if (tab === 'billing') renderInvoices();
@@ -1720,6 +1936,7 @@
       const avEl = document.getElementById('nav-avail-count'); if (avEl) avEl.textContent = state.assets.filter(a => a.status === 'Available').length;
       document.getElementById('nav-client-count').textContent = state.clients.length;
       const onbEl = document.getElementById('nav-onb-count'); if (onbEl) onbEl.textContent = state.onboardings.length;
+      const prEl = document.getElementById('nav-pr-count'); if (prEl) prEl.textContent = (state.requisitions || []).filter(r => r.stage !== 'Received').length;
       document.getElementById('nav-user-count').textContent = state.users.length;
       const sesEl = document.getElementById('nav-session-count'); if (sesEl) sesEl.textContent = (state.activeSessions || []).length;
       const overdue = state.invoices.filter(i => i.status === 'Overdue').length;
@@ -2136,6 +2353,7 @@
             </td>
             <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
               <button onclick="openAssetDrawer('${a.id}')" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold">Details</button>
+              ${canAlloc && a.status !== 'Scrapped' ? `<button onclick="openUpgradeModal('${a.id}')" class="px-2 py-1 rounded-md border border-indigo-200 bg-indigo-50 text-indigo-700 text-[11px] font-semibold">Upgrade</button><button onclick="openScrapModal('${a.id}')" class="px-2 py-1 rounded-md border border-rose-200 bg-rose-50 text-rose-700 text-[11px] font-semibold">Scrap</button>` : ''}
               ${canAlloc && a.status === 'Available'
                 ? `<button onclick="openAllocateModal('${a.id}')" class="px-2.5 py-1 rounded-md bg-brand-600 text-white text-[11px] font-semibold">Allocate</button>`
                 : canAlloc && a.status === 'Rented'
@@ -2164,7 +2382,12 @@
             <div><span class="text-slate-400 block text-[10px]">Monthly Rent</span><div class="font-bold text-indigo-700">${fmtINR(a.rent)}/mo</div></div>
             <div><span class="text-slate-400 block text-[10px]">Purchase / Recovered</span><div class="font-bold">${fmtINR(a.cost)} / <span class="text-emerald-600">${fmtINR(a.recovered)}</span></div></div>
           </div>
+          <div class="p-2.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-950 text-[11px] space-y-0.5">
+            <div><b>OS / Version:</b> ${a.osType || 'Windows 11 Pro'} ${a.osVersion || '24H2'}</div>
+            <div><b>License:</b> ${a.licenseType || 'Inbuilt OEM'} (${a.licenseVersion || 'Standard'})</div>
+          </div>
           ${a.note ? `<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-[11px]"><b>Agreement Condition Note:</b> ${a.note}</div>` : ''}
+          ${a.scrapInfo ? `<div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 text-[11px]"><b>Scrapped:</b> ${a.scrapInfo.reason} • Wipe Cert: ${a.scrapInfo.wipeCert} • Salvage: ${fmtINR(a.scrapInfo.salvage)}</div>` : ''}
         </div>
         <div>
           <h4 class="text-xs font-bold text-slate-900 mb-3">Lifecycle Events</h4>
@@ -3451,6 +3674,194 @@ ${state.org.email} | ${state.org.phone}`;
       closeModal('bulk-add-modal');
       switchTab('assets');
       toast(`Successfully imported ${count} assets into inventory!`);
+    }
+
+    // Procurement (PR -> Approval -> Quote -> PO -> Receive to Inventory)
+    function renderProcurement() {
+      const list = state.requisitions || [];
+      const pending = list.filter(r => r.stage === 'Pending Approval').length;
+      const quoted = list.filter(r => r.stage === 'Quoted').length;
+      const issued = list.filter(r => r.stage === 'PO Issued').length;
+      const received = list.filter(r => r.stage === 'Received').length;
+
+      document.getElementById('pr-summary').innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"><div class="text-[11px] font-semibold text-slate-500">Pending Approval</div><div class="text-xl font-extrabold text-amber-600 mt-1">${pending}</div></div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"><div class="text-[11px] font-semibold text-slate-500">Quoted</div><div class="text-xl font-extrabold text-sky-600 mt-1">${quoted}</div></div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"><div class="text-[11px] font-semibold text-slate-500">PO Issued</div><div class="text-xl font-extrabold text-indigo-600 mt-1">${issued}</div></div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"><div class="text-[11px] font-semibold text-slate-500">Received to Fleet</div><div class="text-xl font-extrabold text-emerald-600 mt-1">${received}</div></div>
+      `;
+
+      const isAdmin = state.role === 'admin';
+      document.getElementById('procurement-tbody').innerHTML = list.map(r => {
+        const cli = r.clientId ? (getClient(r.clientId)?.name || r.clientId) : 'Stock Pool';
+        const badge = r.stage === 'Received' ? 'bg-emerald-50 text-emerald-700' : r.stage === 'PO Issued' ? 'bg-indigo-50 text-indigo-700' : r.stage === 'Quoted' ? 'bg-sky-50 text-sky-700' : 'bg-amber-50 text-amber-700';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4"><div class="font-bold text-slate-900">${r.id}</div><div class="text-[11px] text-slate-500">${cli}</div></td>
+            <td class="py-3 px-4"><div class="font-semibold">${r.brand} ${r.model} (${r.category})</div><div class="text-[11px] text-slate-500">${r.cpu} • ${r.ram} • ${r.storage} • ${r.os}</div></td>
+            <td class="py-3 px-4"><div class="font-bold">${r.qty} units</div><div class="text-[11px] text-slate-500">Est: ${fmtINR(r.qty * r.unitCost)}</div></td>
+            <td class="py-3 px-4"><div class="text-slate-800">${r.vendor || '—'} (${r.quoteRef || 'No Quote'})</div><div class="text-[11px] font-mono text-indigo-700">${r.poNumber || 'PO Pending'}</div></td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badge}">${r.stage}</span></td>
+            <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+              ${r.stage === 'Pending Approval' && isAdmin ? `<button onclick="advancePR('${r.id}','Quoted')" class="px-2.5 py-1 rounded bg-sky-600 text-white text-[11px] font-semibold">Approve & Quote</button>` : ''}
+              ${r.stage === 'Quoted' && isAdmin ? `<button onclick="issuePOForPR('${r.id}')" class="px-2.5 py-1 rounded bg-indigo-600 text-white text-[11px] font-semibold">Issue PO</button>` : ''}
+              ${r.stage === 'PO Issued' ? `<button onclick="receivePOToAssets('${r.id}')" class="px-2.5 py-1 rounded bg-emerald-600 text-white text-[11px] font-semibold">Import to Assets</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openPRModal() {
+      document.getElementById('pr-client-select').innerHTML = '<option value="">Internal / Stock Pool</option>' + state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      openModal('pr-modal');
+    }
+
+    function submitNewPR(e) {
+      e.preventDefault();
+      state.requisitions.unshift({
+        id: 'PR-' + Math.floor(500 + Math.random() * 499),
+        clientId: document.getElementById('pr-client-select').value || null,
+        category: document.getElementById('pr-category').value,
+        brand: document.getElementById('pr-brand').value,
+        model: document.getElementById('pr-model').value,
+        cpu: document.getElementById('pr-cpu').value,
+        ram: document.getElementById('pr-ram').value,
+        storage: document.getElementById('pr-storage').value,
+        os: document.getElementById('pr-os').value,
+        qty: +document.getElementById('pr-qty').value,
+        unitCost: +document.getElementById('pr-cost').value,
+        vendor: 'Pending RFQ',
+        quoteRef: 'RFQ-Draft',
+        poNumber: null,
+        stage: 'Pending Approval',
+        notes: document.getElementById('pr-notes').value
+      });
+      saveState();
+      closeModal('pr-modal');
+      e.target.reset();
+      renderProcurement();
+      toast('Purchase Request submitted for executive approval');
+    }
+
+    function advancePR(id, nextStage) {
+      const r = state.requisitions.find(x => x.id === id);
+      if (!r) return;
+      r.stage = nextStage;
+      r.vendor = r.vendor === 'Pending RFQ' ? 'Ingram Micro India' : r.vendor;
+      r.quoteRef = 'Q-' + Math.floor(1000 + Math.random() * 8999);
+      saveState();
+      renderProcurement();
+      toast(`${id} moved to ${nextStage}`);
+    }
+
+    function issuePOForPR(id) {
+      const r = state.requisitions.find(x => x.id === id);
+      if (!r) return;
+      r.poNumber = 'PO-2026-' + Math.floor(100 + Math.random() * 899);
+      r.stage = 'PO Issued';
+      saveState();
+      renderProcurement();
+      toast(`Issued ${r.poNumber} for ${id}`);
+    }
+
+    function receivePOToAssets(id) {
+      const r = state.requisitions.find(x => x.id === id);
+      if (!r) return;
+      const newAssets = [];
+      for (let i = 1; i <= r.qty; i++) {
+        const tag = `${r.category.slice(0,3).toUpperCase()}-${Math.floor(600 + Math.random() * 399)}-${i}`;
+        newAssets.push({
+          id: 'AS-' + Date.now() + '-' + i,
+          tag,
+          category: r.category,
+          brand: r.brand,
+          model: r.model,
+          cpu: r.cpu,
+          ram: r.ram,
+          storage: r.storage,
+          osType: r.os,
+          osVersion: 'Latest',
+          licenseType: r.os.toLowerCase().includes('oem') ? 'Inbuilt OEM' : 'Purchased',
+          licenseVersion: r.os,
+          purchaseYear: 2026,
+          serial: `${r.poNumber}-${i}`,
+          cost: r.unitCost,
+          recovered: 0,
+          rent: computeSuggestedRent(r.unitCost, 0, 'New', r.brand, r.category),
+          status: 'Available',
+          condition: 'New',
+          note: `Imported from ${r.poNumber} (${r.id})`,
+          clientId: null,
+          logs: [`Received via ${r.poNumber} from ${r.vendor}`]
+        });
+      }
+      state.assets = [...newAssets, ...state.assets];
+      r.stage = 'Received';
+      saveState();
+      renderProcurement();
+      toast(`Imported ${newAssets.length} devices from ${r.poNumber} into Assets!`);
+    }
+
+    // Hardware & OS Upgrade
+    function openUpgradeModal(assetId) {
+      const a = getAsset(assetId);
+      if (!a) return;
+      document.getElementById('upg-asset-id').value = assetId;
+      document.getElementById('upg-storage').value = a.storage || '';
+      document.getElementById('upg-os-ver').value = a.osVersion || 'Windows 11 Pro 24H2';
+      openModal('upgrade-modal');
+    }
+
+    function submitAssetUpgrade(e) {
+      e.preventDefault();
+      const id = document.getElementById('upg-asset-id').value;
+      const a = getAsset(id);
+      if (!a) return;
+      const type = document.getElementById('upg-type').value;
+      const cost = +(document.getElementById('upg-cost').value || 0);
+      const newStorage = document.getElementById('upg-storage').value;
+      const newOsVer = document.getElementById('upg-os-ver').value;
+      const licType = document.getElementById('upg-lic-type').value;
+
+      if (newStorage) a.storage = newStorage;
+      if (newOsVer) a.osVersion = newOsVer;
+      a.licenseType = licType;
+      a.cost = (+a.cost || 0) + cost;
+      a.logs.unshift(`Upgrade (${type}): ${newOsVer || newStorage} • License: ${licType} • Cost: ${fmtINR(cost)}`);
+      saveState();
+      closeModal('upgrade-modal');
+      renderAssets();
+      toast(`Upgrade recorded for ${a.tag}`);
+    }
+
+    // Scrap / End-of-Life Disposal
+    function openScrapModal(assetId) {
+      document.getElementById('scrap-asset-id').value = assetId;
+      document.getElementById('scrap-cert').value = 'WIPE-2026-' + Math.floor(100 + Math.random() * 899);
+      openModal('scrap-modal');
+    }
+
+    function submitAssetScrap(e) {
+      e.preventDefault();
+      const id = document.getElementById('scrap-asset-id').value;
+      const a = getAsset(id);
+      if (!a) return;
+      const reason = document.getElementById('scrap-reason').value;
+      const wipe = document.getElementById('scrap-wipe').value;
+      const cert = document.getElementById('scrap-cert').value;
+      const vendor = document.getElementById('scrap-vendor').value;
+      const salvage = +(document.getElementById('scrap-salvage').value || 0);
+
+      a.status = 'Scrapped';
+      a.clientId = null;
+      a.recovered = (+a.recovered || 0) + salvage;
+      a.scrapInfo = { reason, wipe, wipeCert: cert, vendor, salvage, date: new Date().toISOString().split('T')[0] };
+      a.logs.unshift(`SCRAPPED (${reason}) • Wipe: ${wipe} [${cert}] • Vendor: ${vendor} • Salvage: ${fmtINR(salvage)}`);
+      saveState();
+      closeModal('scrap-modal');
+      renderAssets();
+      toast(`${a.tag} marked as Scrapped & retired`);
     }
 
     // Helpers
