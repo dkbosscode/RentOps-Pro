@@ -892,21 +892,48 @@
         <button onclick="closeModal('invoice-modal')" class="p-1 rounded hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <form onsubmit="submitNewInvoice(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="block font-semibold mb-1">Client</label>
-          <select id="inv-client-select" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"></select>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-semibold mb-1">Base Amount (₹)</label>
-            <input id="inv-base-amt" oninput="previewGST()" type="number" required value="50000" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+            <label class="block font-semibold mb-1">Client</label>
+            <select id="inv-client-select" onchange="loadClientConfigItems()" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white"></select>
           </div>
           <div>
             <label class="block font-semibold mb-1">Due Date</label>
             <input id="inv-due-date" type="date" required class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
           </div>
         </div>
-        <div id="inv-gst-preview" class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 space-y-1"></div>
+
+        <div class="flex items-center justify-between pt-1">
+          <span class="font-semibold text-slate-700">Config-Based Line Items (Customer Rate Card)</span>
+          <div class="space-x-1.5">
+            <button type="button" onclick="loadClientConfigItems()" class="px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-semibold text-[11px]">Auto-Group Rented</button>
+            <button type="button" onclick="addInvoiceLineRow()" class="px-2.5 py-1 rounded border border-slate-200 hover:bg-slate-50 font-semibold text-[11px]">+ Row</button>
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left text-[11px]">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
+              <tr>
+                <th class="py-2 px-2.5">Config Tier</th>
+                <th class="py-2 px-2.5 w-20">Devices</th>
+                <th class="py-2 px-2.5 w-28">Rate/Mo (₹)</th>
+                <th class="py-2 px-2.5 text-right">Subtotal</th>
+                <th class="py-2 px-1.5 w-8"></th>
+              </tr>
+            </thead>
+            <tbody id="inv-items-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 items-center">
+          <div>
+            <label class="block font-semibold mb-1">Base Amount Excl. GST (₹)</label>
+            <input id="inv-base-amt" oninput="previewGST()" type="number" required value="0" class="w-full px-3 py-2 border border-slate-200 rounded-lg font-bold" />
+          </div>
+          <div id="inv-gst-preview" class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 space-y-0.5 text-[11px]"></div>
+        </div>
+
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('invoice-modal')" class="px-4 py-2 rounded-lg border border-slate-200 font-semibold">Cancel</button>
           <button type="submit" class="px-4 py-2 rounded-lg bg-brand-600 text-white font-semibold">Create Invoice</button>
@@ -1063,7 +1090,7 @@
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium z-[60] hidden flex items-center gap-2"></div>
 
   <script>
-    const STORAGE_KEY = 'rentops_pro_state_v5';
+    const STORAGE_KEY = 'rentops_pro_state_v6';
     const ROLE_CONFIG = {
       admin: {
         label: 'Executive / Director (Admin)',
@@ -1116,6 +1143,19 @@
         address: 'Sector 62, Noida, Gautam Buddha Nagar, UP 201309',
         email: 'billing@rentopspro.in',
         phone: '+91 98110 44210'
+      },
+      defaultConfigRates: {
+        'RAM-16GB': 1800,
+        'RAM-32GB': 1500,
+        'RAM-64GB': 2400,
+        'RAM-128GB': 6500,
+        'RAM-256GB': 12000
+      },
+      clientRateCards: {
+        'CL-101': { 'RAM-16GB': 1800, 'RAM-32GB': 1500, 'RAM-128GB': 24000 },
+        'CL-102': { 'RAM-32GB': 1500 },
+        'CL-103': { 'RAM-16GB': 1800 },
+        'CL-104': { 'RAM-256GB': 19500 }
       },
       activeSessions: [
         { id: 'SES-901', userId: 'USR-2', name: 'Vikram Singh', email: 'vikram.ops@rentopspro.in', role: 'ops', ip: '103.21.124.48', location: 'Greater Noida, UP, India', device: 'Chrome / Windows 11', loginTime: '25 Dec 2026, 10:14 AM', isCurrent: false },
@@ -1190,6 +1230,8 @@
         if (!parsed.onboardings) parsed.onboardings = structuredClone(DEFAULT_STATE.onboardings);
         if (!parsed.activeSessions) parsed.activeSessions = structuredClone(DEFAULT_STATE.activeSessions);
         if (!parsed.loginLogs) parsed.loginLogs = structuredClone(DEFAULT_STATE.loginLogs);
+        if (!parsed.defaultConfigRates) parsed.defaultConfigRates = structuredClone(DEFAULT_STATE.defaultConfigRates);
+        if (!parsed.clientRateCards) parsed.clientRateCards = structuredClone(DEFAULT_STATE.clientRateCards);
         if (typeof parsed.sidebarOpen !== 'boolean') parsed.sidebarOpen = true;
         return parsed;
       } catch {
@@ -1825,6 +1867,31 @@
           <div class="font-mono text-slate-500">GSTIN: ${c.gstin}</div>
           ${showBilling ? `<div class="pt-2"><button onclick="copyWhatsApp('${c.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Copy WhatsApp Payment Reminder</button></div>` : ''}
         </div>
+        <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200 text-xs space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-indigo-950">Customer Rate Card (₹ / Device / Month)</h4>
+            <button onclick="saveClientRateCard('${c.id}')" class="px-2.5 py-1 rounded-md bg-brand-600 text-white text-[11px] font-semibold">Save Rates</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-semibold text-slate-600 block mb-0.5">16GB RAM Rate</label>
+              <input id="rc-16gb" type="number" value="${(state.clientRateCards[c.id]?.['RAM-16GB'] ?? state.defaultConfigRates['RAM-16GB'] ?? 1800)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold" />
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold text-slate-600 block mb-0.5">32GB RAM Rate</label>
+              <input id="rc-32gb" type="number" value="${(state.clientRateCards[c.id]?.['RAM-32GB'] ?? state.defaultConfigRates['RAM-32GB'] ?? 1500)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold" />
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold text-slate-600 block mb-0.5">64GB RAM Rate</label>
+              <input id="rc-64gb" type="number" value="${(state.clientRateCards[c.id]?.['RAM-64GB'] ?? state.defaultConfigRates['RAM-64GB'] ?? 2400)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold" />
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold text-slate-600 block mb-0.5">128GB+ Server Rate</label>
+              <input id="rc-128gb" type="number" value="${(state.clientRateCards[c.id]?.['RAM-128GB'] ?? state.defaultConfigRates['RAM-128GB'] ?? 6500)}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold" />
+            </div>
+          </div>
+          <div class="text-[10px] text-slate-500">Used automatically when generating config-based GST invoices for ${c.name}.</div>
+        </div>
         <div>
           <h4 class="text-xs font-bold mb-2">Allotted Hardware (${assets.length})</h4>
           <div class="space-y-2">${assets.map(a => `<div class="p-2.5 rounded-lg border border-slate-200 flex justify-between text-xs"><div><b>${a.tag}</b> • ${a.model}</div><span class="font-semibold">${showBilling ? fmtINR(a.rent) : a.status}</span></div>`).join('') || '<div class="text-xs text-slate-400">No devices assigned.</div>'}</div>
@@ -1904,11 +1971,100 @@
       }).join('');
     }
 
+    function normalizeRamTier(ramStr) {
+      const s = String(ramStr || '').toUpperCase();
+      if (s.includes('256GB')) return 'RAM-256GB';
+      if (s.includes('128GB')) return 'RAM-128GB';
+      if (s.includes('64GB')) return 'RAM-64GB';
+      if (s.includes('32GB')) return 'RAM-32GB';
+      if (s.includes('16GB')) return 'RAM-16GB';
+      return 'RAM-16GB';
+    }
+
+    function getClientConfigRate(clientId, configKey) {
+      return state.clientRateCards?.[clientId]?.[configKey]
+        ?? state.defaultConfigRates?.[configKey]
+        ?? 1800;
+    }
+
+    function saveClientRateCard(clientId) {
+      if (!state.clientRateCards[clientId]) state.clientRateCards[clientId] = {};
+      state.clientRateCards[clientId]['RAM-16GB'] = +(document.getElementById('rc-16gb')?.value || 1800);
+      state.clientRateCards[clientId]['RAM-32GB'] = +(document.getElementById('rc-32gb')?.value || 1500);
+      state.clientRateCards[clientId]['RAM-64GB'] = +(document.getElementById('rc-64gb')?.value || 2400);
+      state.clientRateCards[clientId]['RAM-128GB'] = +(document.getElementById('rc-128gb')?.value || 6500);
+      saveState();
+      toast('Customer rate card saved!');
+    }
+
     function openInvoiceModal() {
       document.getElementById('inv-client-select').innerHTML = state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       document.getElementById('inv-due-date').value = new Date(Date.now() + 15 * 86400000).toISOString().split('T')[0];
-      previewGST();
+      loadClientConfigItems();
       openModal('invoice-modal');
+    }
+
+    function loadClientConfigItems() {
+      const clientId = document.getElementById('inv-client-select')?.value;
+      const rented = state.assets.filter(a => a.status === 'Rented' && a.clientId === clientId);
+      const groups = {};
+      rented.forEach(a => {
+        const key = normalizeRamTier(a.ram);
+        groups[key] = (groups[key] || 0) + 1;
+      });
+
+      const tbody = document.getElementById('inv-items-tbody');
+      const keys = Object.keys(groups);
+      if (!keys.length) {
+        tbody.innerHTML = '';
+        addInvoiceLineRow('RAM-16GB', 5, getClientConfigRate(clientId, 'RAM-16GB'));
+        addInvoiceLineRow('RAM-32GB', 3, getClientConfigRate(clientId, 'RAM-32GB'));
+      } else {
+        tbody.innerHTML = '';
+        keys.forEach(k => addInvoiceLineRow(k, groups[k], getClientConfigRate(clientId, k)));
+      }
+      recalcInvoiceFromItems();
+    }
+
+    function addInvoiceLineRow(configKey = 'RAM-16GB', qty = 1, rate = 1800) {
+      const tbody = document.getElementById('inv-items-tbody');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="p-1.5">
+          <select onchange="recalcInvoiceFromItems()" class="inv-cfg w-full px-2 py-1 border border-slate-200 rounded bg-white">
+            <option value="RAM-16GB" ${configKey==='RAM-16GB'?'selected':''}>RAM-16GB</option>
+            <option value="RAM-32GB" ${configKey==='RAM-32GB'?'selected':''}>RAM-32GB</option>
+            <option value="RAM-64GB" ${configKey==='RAM-64GB'?'selected':''}>RAM-64GB</option>
+            <option value="RAM-128GB" ${configKey==='RAM-128GB'?'selected':''}>RAM-128GB</option>
+            <option value="RAM-256GB" ${configKey==='RAM-256GB'?'selected':''}>RAM-256GB</option>
+          </select>
+        </td>
+        <td class="p-1.5"><input type="number" min="1" value="${qty}" oninput="recalcInvoiceFromItems()" class="inv-qty w-full px-2 py-1 border border-slate-200 rounded" /></td>
+        <td class="p-1.5"><input type="number" min="0" value="${rate}" oninput="recalcInvoiceFromItems()" class="inv-rate w-full px-2 py-1 border border-slate-200 rounded" /></td>
+        <td class="p-1.5 text-right font-semibold inv-sub">${fmtINR(qty * rate)}</td>
+        <td class="p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove();recalcInvoiceFromItems()" class="text-rose-500 font-bold">×</button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function collectInvoiceItems() {
+      const rows = [...document.querySelectorAll('#inv-items-tbody tr')];
+      return rows.map(r => {
+        const configKey = r.querySelector('.inv-cfg').value;
+        const qty = +(r.querySelector('.inv-qty').value || 0);
+        const unitRate = +(r.querySelector('.inv-rate').value || 0);
+        const amount = qty * unitRate;
+        r.querySelector('.inv-sub').textContent = fmtINR(amount);
+        return { configKey, qty, unitRate, amount };
+      }).filter(x => x.qty > 0);
+    }
+
+    function recalcInvoiceFromItems() {
+      const items = collectInvoiceItems();
+      const base = items.reduce((s, x) => s + x.amount, 0);
+      const baseInput = document.getElementById('inv-base-amt');
+      if (baseInput && items.length) baseInput.value = base;
+      previewGST();
     }
 
     function previewGST() {
@@ -1916,19 +2072,25 @@
       const half = Math.round(base * 0.09);
       const total = Math.round(base + half * 2);
       document.getElementById('inv-gst-preview').innerHTML = `
-        <div class="flex justify-between"><span>Taxable Base</span><span>${fmtINR(base)}</span></div>
-        <div class="flex justify-between"><span>CGST (9%)</span><span>${fmtINR(half)}</span></div>
-        <div class="flex justify-between"><span>SGST (9%)</span><span>${fmtINR(half)}</span></div>
-        <div class="flex justify-between font-bold border-t border-slate-200 pt-1"><span>Grand Total</span><span>${fmtINR(total)}</span></div>
+        <div class="flex justify-between"><span>CGST 9% + SGST 9%</span><span>${fmtINR(half * 2)}</span></div>
+        <div class="flex justify-between font-bold text-slate-900"><span>Grand Total</span><span>${fmtINR(total)}</span></div>
       `;
     }
 
     function submitNewInvoice(e) {
       e.preventDefault();
+      const clientId = document.getElementById('inv-client-select').value;
+      const items = collectInvoiceItems();
+      const base = items.length ? items.reduce((s, x) => s + x.amount, 0) : (+document.getElementById('inv-base-amt').value || 0);
+      // Persist custom rates back to clientRateCards
+      if (!state.clientRateCards[clientId]) state.clientRateCards[clientId] = {};
+      items.forEach(it => { state.clientRateCards[clientId][it.configKey] = it.unitRate; });
+
       state.invoices.unshift({
         id: 'INV-2026-' + Math.floor(200 + Math.random() * 799),
-        clientId: document.getElementById('inv-client-select').value,
-        base: +document.getElementById('inv-base-amt').value,
+        clientId,
+        base,
+        items,
         dueDate: document.getElementById('inv-due-date').value,
         paid: 0,
         status: 'Pending'
@@ -1936,7 +2098,7 @@
       saveState();
       closeModal('invoice-modal');
       renderInvoices();
-      toast('GST Invoice generated!');
+      toast('Config-based GST Invoice generated!');
     }
 
     function markPaid(id) {
@@ -1989,12 +2151,21 @@
           </div>
         </div>
         <table class="w-full border border-slate-200">
-          <thead class="bg-slate-50"><tr><th class="p-3 text-left border-b border-slate-200">Description</th><th class="p-3 text-right border-b border-slate-200">Amount (₹)</th></tr></thead>
+          <thead class="bg-slate-50">
+            <tr>
+              <th class="p-2.5 text-left border-b border-slate-200">Config / Description</th>
+              <th class="p-2.5 text-right border-b border-slate-200">Devices</th>
+              <th class="p-2.5 text-right border-b border-slate-200">Rate/Mo</th>
+              <th class="p-2.5 text-right border-b border-slate-200">Amount (₹)</th>
+            </tr>
+          </thead>
           <tbody>
-            <tr><td class="p-3 border-b border-slate-100">Corporate IT Hardware Rental Charges (Monthly)</td><td class="p-3 text-right border-b border-slate-100">${fmtINR(i.base)}</td></tr>
-            <tr><td class="p-3 border-b border-slate-100">CGST @ 9%</td><td class="p-3 text-right border-b border-slate-100">${fmtINR(half)}</td></tr>
-            <tr><td class="p-3 border-b border-slate-100">SGST @ 9%</td><td class="p-3 text-right border-b border-slate-100">${fmtINR(half)}</td></tr>
-            <tr class="bg-slate-50 font-bold"><td class="p-3">Grand Total</td><td class="p-3 text-right">${fmtINR(total)}</td></tr>
+            ${(i.items && i.items.length
+              ? i.items.map(it => `<tr><td class="p-2.5 border-b border-slate-100">${it.configKey} Rental</td><td class="p-2.5 text-right border-b border-slate-100">${it.qty}</td><td class="p-2.5 text-right border-b border-slate-100">${fmtINR(it.unitRate)}</td><td class="p-2.5 text-right border-b border-slate-100">${fmtINR(it.amount)}</td></tr>`).join('')
+              : `<tr><td class="p-2.5 border-b border-slate-100" colspan="3">Corporate IT Hardware Rental Charges (Monthly)</td><td class="p-2.5 text-right border-b border-slate-100">${fmtINR(i.base)}</td></tr>`)}
+            <tr><td class="p-2.5 border-b border-slate-100" colspan="3">CGST @ 9%</td><td class="p-2.5 text-right border-b border-slate-100">${fmtINR(half)}</td></tr>
+            <tr><td class="p-2.5 border-b border-slate-100" colspan="3">SGST @ 9%</td><td class="p-2.5 text-right border-b border-slate-100">${fmtINR(half)}</td></tr>
+            <tr class="bg-slate-50 font-bold"><td class="p-2.5" colspan="3">Grand Total</td><td class="p-2.5 text-right">${fmtINR(total)}</td></tr>
           </tbody>
         </table>
         <div class="text-[11px] text-slate-400 pt-4 border-t border-slate-200">Computer-generated GST invoice • ${state.org.email} • ${state.org.phone}</div>
