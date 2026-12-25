@@ -141,7 +141,7 @@
         </div>
         <div>
           <div class="text-white font-bold tracking-tight text-sm leading-tight">RentOps <span class="text-brand-400">Pro</span></div>
-          <div class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">IT Rental ERP <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono text-[9px] font-bold">v2.5.0</span></div>
+          <div class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">IT Rental ERP <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono text-[9px] font-bold">v2.6.0</span></div>
         </div>
       </div>
       <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-800 text-slate-400" title="Hide Navigation">
@@ -251,7 +251,7 @@
 
         <button onclick="switchTab('help')" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold transition-colors" title="Help & App Info">
           <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
-          <span>v2.5.0</span>
+          <span>v2.6.0</span>
         </button>
 
         <button id="btn-alerts" onclick="toggleNotifications()" class="relative p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors" title="Alerts">
@@ -356,6 +356,9 @@
           </select>
           <button onclick="exportAssetsCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+          </button>
+          <button onclick="openBulkAddModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Bulk Add Assets
           </button>
           <button onclick="switchTab('bulkalloc')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">
             <i data-lucide="package-plus" class="w-3.5 h-3.5"></i> Bulk Allocate
@@ -828,7 +831,7 @@
             </div>
           </div>
           <div class="flex flex-col sm:items-end text-xs space-y-1">
-            <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono font-bold">Version: <span id="help-version-text">v2.5.0</span></span>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono font-bold">Version: <span id="help-version-text">v2.6.0</span></span>
             <span class="text-slate-400">Updated On: <b id="help-updated-text" class="text-slate-200">25 Dec 2026</b></span>
           </div>
         </div>
@@ -1367,11 +1370,76 @@
     </div>
   </div>
 
+  <!-- ================= BULK ADD ASSETS MODAL (CSV UPLOAD / PASTE) ================= -->
+  <div id="bulk-add-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Bulk Add Hardware Assets (CSV Import / Paste)</h3>
+          <p class="text-[11px] text-slate-500">Upload a CSV file or paste multiple rows. Monthly rent auto-calculates if left blank.</p>
+        </div>
+        <button onclick="closeModal('bulk-add-modal')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto custom-scroll space-y-4 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="space-y-0.5">
+            <div class="font-semibold text-slate-800">Option 1: Upload CSV File</div>
+            <div class="text-[10px] text-slate-500 font-mono">Columns: tag,category,brand,model,serial,cpu,ram,storage,purchaseYear,condition,cost,rent,note</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="downloadBulkAssetTemplate()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 font-semibold text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Sample CSV
+            </button>
+            <label class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold cursor-pointer flex items-center gap-1.5">
+              <i data-lucide="file-up" class="w-3.5 h-3.5"></i> Choose CSV
+              <input id="bulk-csv-file" type="file" accept=".csv,text/csv" onchange="handleBulkCSVFile(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-semibold text-slate-700">Option 2: Paste CSV Rows Directly</label>
+            <button type="button" onclick="fillBulkSampleRows()" class="text-[11px] font-semibold text-brand-600 hover:underline">Insert 3 Sample Rows</button>
+          </div>
+          <textarea id="bulk-csv-text" rows="5" oninput="parseBulkPreview()" placeholder="LAP-301,Laptop,Dell,Latitude 5440,DL301-9981,i7 13th Gen,16GB DDR5,512GB NVMe,2025,New,78000,,OEM warranty&#10;LAP-302,Laptop,HP,EliteBook 840 G10,HP302-1122,i7 13th Gen,32GB DDR5,1TB NVMe,2024,Good,92000,3800,Battery >=90%" class="w-full p-3 border border-slate-200 rounded-xl font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-brand-500/30"></textarea>
+        </div>
+
+        <div id="bulk-preview-wrap" class="hidden space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-900">Parsed Preview (<span id="bulk-preview-count">0</span> assets ready)</span>
+            <span id="bulk-preview-skipped" class="text-[11px] text-amber-700 font-semibold"></span>
+          </div>
+          <div class="border border-slate-200 rounded-xl overflow-hidden max-h-48 overflow-y-auto custom-scroll">
+            <table class="w-full text-left text-[11px]">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 sticky top-0">
+                <tr>
+                  <th class="py-2 px-3">Tag / Serial</th>
+                  <th class="py-2 px-3">Brand / Model</th>
+                  <th class="py-2 px-3">Config</th>
+                  <th class="py-2 px-3">Year / Cond</th>
+                  <th class="py-2 px-3 text-right">Rent/Mo</th>
+                </tr>
+              </thead>
+              <tbody id="bulk-preview-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-slate-200 flex items-center justify-end gap-2 bg-slate-50">
+        <button type="button" onclick="closeModal('bulk-add-modal')" class="px-4 py-2 rounded-lg border border-slate-200 bg-white font-semibold text-xs">Cancel</button>
+        <button type="button" id="btn-commit-bulk-assets" onclick="commitBulkAssets()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-1.5">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Import Assets to Fleet
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium z-[60] hidden flex items-center gap-2"></div>
 
   <script>
-    const APP_VERSION = 'v2.5.0';
+    const APP_VERSION = 'v2.6.0';
     const APP_UPDATED_ON = '25 Dec 2026';
     const STORAGE_KEY = 'rentops_pro_state_v7';
     const ROLE_CONFIG = {
@@ -3187,6 +3255,122 @@ ${state.org.email} | ${state.org.phone}`;
       win.document.close();
       win.focus();
       setTimeout(() => win.print(), 500);
+    }
+
+    // Bulk Add Assets (CSV Import / Paste)
+    let parsedBulkAssets = [];
+
+    function openBulkAddModal() {
+      document.getElementById('bulk-csv-text').value = '';
+      document.getElementById('bulk-csv-file').value = '';
+      parsedBulkAssets = [];
+      document.getElementById('bulk-preview-wrap').classList.add('hidden');
+      openModal('bulk-add-modal');
+    }
+
+    function downloadBulkAssetTemplate() {
+      const rows = [
+        ['tag','category','brand','model','serial','cpu','ram','storage','purchaseYear','condition','cost','rent','note'],
+        ['LAP-301','Laptop','Dell','Latitude 5440','DL301-9981','i7 13th Gen','16GB DDR5','512GB NVMe','2025','New','78000','','OEM warranty active'],
+        ['LAP-302','Laptop','HP','EliteBook 840 G10','HP302-1122','i7 13th Gen','32GB DDR5','1TB NVMe','2024','Good','92000','3800','Battery >=90%'],
+        ['SRV-301','Server','Dell','PowerEdge R650','PE650-4401','Dual Xeon Silver','128GB ECC','4x 1.92TB SSD','2024','Good','390000','','Rack ready']
+      ];
+      downloadCSV(rows, 'rentops_bulk_assets_template.csv');
+      toast('Sample CSV template downloaded');
+    }
+
+    function fillBulkSampleRows() {
+      document.getElementById('bulk-csv-text').value =
+        'LAP-301,Laptop,Dell,Latitude 5440,DL301-9981,i7 13th Gen,16GB DDR5,512GB NVMe,2025,New,78000,,OEM warranty active
+' +
+        'LAP-302,Laptop,HP,EliteBook 840 G10,HP302-1122,i7 13th Gen,32GB DDR5,1TB NVMe,2024,Good,92000,3800,Battery >=90%
+' +
+        'SRV-301,Server,Dell,PowerEdge R650,PE650-4401,Dual Xeon Silver,128GB ECC,4x 1.92TB SSD,2024,Good,390000,,Rack ready';
+      parseBulkPreview();
+    }
+
+    function handleBulkCSVFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('bulk-csv-text').value = String(e.target.result || '');
+        parseBulkPreview();
+      };
+      reader.readAsText(file);
+    }
+
+    function parseBulkPreview() {
+      const raw = (document.getElementById('bulk-csv-text')?.value || '').trim();
+      const wrap = document.getElementById('bulk-preview-wrap');
+      if (!raw) {
+        parsedBulkAssets = [];
+        wrap.classList.add('hidden');
+        return;
+      }
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const out = [];
+      let skipped = 0;
+
+      lines.forEach((line, idx) => {
+        const cols = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+        if (idx === 0 && cols[0].toLowerCase() === 'tag') return; // skip header row
+        if (cols.length < 5 || !cols[0] || !cols[3]) {
+          skipped++;
+          return;
+        }
+        const tag = cols[0];
+        const category = cols[1] || 'Laptop';
+        const brand = cols[2] || 'Dell';
+        const model = cols[3];
+        const serial = cols[4] || ('SN-' + Math.floor(100000 + Math.random() * 899999));
+        const cpu = cols[5] || 'Standard';
+        const ram = cols[6] || '16GB DDR4';
+        const storage = cols[7] || '512GB NVMe';
+        const purchaseYear = +(cols[8] || 2025);
+        const condition = cols[9] || 'Good';
+        const cost = +(cols[10] || 75000);
+        const age = getAssetAgeYears(purchaseYear);
+        const rent = cols[11] ? +cols[11] : computeSuggestedRent(cost, age, condition, brand, category);
+        const note = cols[12] || '';
+
+        out.push({
+          id: 'AS-' + Date.now() + '-' + idx,
+          tag, category, brand, model, cpu, ram, storage,
+          purchaseYear, serial, cost, recovered: 0, rent,
+          status: 'Available', condition, note, clientId: null,
+          logs: [`Bulk imported on ${new Date().toLocaleDateString('en-IN')}`]
+        });
+      });
+
+      parsedBulkAssets = out;
+      document.getElementById('bulk-preview-count').textContent = out.length;
+      document.getElementById('bulk-preview-skipped').textContent = skipped ? `${skipped} invalid row(s) skipped` : '';
+      document.getElementById('bulk-preview-tbody').innerHTML = out.map(a => `
+        <tr>
+          <td class="py-2 px-3"><b>${a.tag}</b> <span class="text-slate-400">• ${a.serial}</span></td>
+          <td class="py-2 px-3">${a.brand} ${a.model}</td>
+          <td class="py-2 px-3">${a.cpu} / ${a.ram}</td>
+          <td class="py-2 px-3">${a.purchaseYear} • ${a.condition}</td>
+          <td class="py-2 px-3 text-right font-bold">${fmtINR(a.rent)}</td>
+        </tr>
+      `).join('');
+      wrap.classList.toggle('hidden', out.length === 0 && skipped === 0);
+    }
+
+    function commitBulkAssets() {
+      if (!parsedBulkAssets.length) {
+        toast('No valid assets to import. Upload a CSV or paste rows first.');
+        return;
+      }
+      state.assets = [...parsedBulkAssets, ...state.assets];
+      const count = parsedBulkAssets.length;
+      parsedBulkAssets = [];
+      saveState();
+      closeModal('bulk-add-modal');
+      switchTab('assets');
+      toast(`Successfully imported ${count} assets into inventory!`);
     }
 
     // Helpers
