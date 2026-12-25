@@ -141,7 +141,7 @@
         </div>
         <div>
           <div class="text-white font-bold tracking-tight text-sm leading-tight">RentOps <span class="text-brand-400">Pro</span></div>
-          <div class="text-[11px] text-slate-400 font-medium">IT Rental ERP • RBAC</div>
+          <div class="text-[11px] text-slate-400 font-medium flex items-center gap-1.5">IT Rental ERP <span id="app-version-badge" class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono text-[9px] font-bold">v2.5.0</span></div>
         </div>
       </div>
       <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-800 text-slate-400" title="Hide Navigation">
@@ -157,6 +157,10 @@
       <button data-tab="assets" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
         <i data-lucide="laptop" class="w-4 h-4 shrink-0"></i> Asset Lifecycle
         <span id="nav-asset-count" class="ml-auto text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+      </button>
+      <button data-tab="bulkalloc" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
+        <i data-lucide="package-plus" class="w-4 h-4 shrink-0"></i> Bulk Allocation
+        <span id="nav-avail-count" class="ml-auto text-[11px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full">0</span>
       </button>
       <button data-tab="clients" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
         <i data-lucide="building-2" class="w-4 h-4 shrink-0"></i> Clients & SLAs
@@ -192,6 +196,9 @@
       </button>
       <button data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
         <i data-lucide="settings" class="w-4 h-4 shrink-0"></i> Org Settings
+      </button>
+      <button data-tab="help" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
+        <i data-lucide="help-circle" class="w-4 h-4 shrink-0"></i> Help & Release Notes
       </button>
     </nav>
 
@@ -240,6 +247,11 @@
           <i data-lucide="search" class="w-3.5 h-3.5"></i>
           <span>Quick Search...</span>
           <kbd class="ml-2 px-1.5 py-0.5 text-[10px] font-semibold bg-white border border-slate-300 rounded text-slate-600">Ctrl K</kbd>
+        </button>
+
+        <button onclick="switchTab('help')" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold transition-colors" title="Help & App Info">
+          <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+          <span>v2.5.0</span>
         </button>
 
         <button id="btn-alerts" onclick="toggleNotifications()" class="relative p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors" title="Alerts">
@@ -345,6 +357,9 @@
           <button onclick="exportAssetsCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700">
             <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
           </button>
+          <button onclick="switchTab('bulkalloc')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">
+            <i data-lucide="package-plus" class="w-3.5 h-3.5"></i> Bulk Allocate
+          </button>
         </div>
 
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
@@ -362,6 +377,91 @@
                 </tr>
               </thead>
               <tbody id="assets-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= BULK ALLOCATION DESK TAB ================= -->
+      <section id="tab-bulkalloc" class="tab-panel hidden space-y-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Bulk Asset Allocation & Handover PDF</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Select a customer, filter available devices by configuration, check multiple assets, set per-device costing, and generate a printable Allocation Challan PDF.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-bold border border-indigo-200">
+              Selected: <span id="ba-selected-count">0</span> devices • <span id="ba-selected-total">₹0</span>/mo
+            </span>
+            <button onclick="submitBulkAllocation()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold shadow-sm">
+              <i data-lucide="file-check-2" class="w-4 h-4"></i> Allocate & Generate PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 1: Customer & Terms -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">1. Select Customer *</label>
+            <select id="ba-client-select" onchange="renderBulkAllocation()" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white font-semibold"></select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Allocation Date *</label>
+            <input id="ba-alloc-date" type="date" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Billing Period Start</label>
+            <input id="ba-bill-start" type="date" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Billing Period End</label>
+            <input id="ba-bill-end" type="date" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+        </div>
+
+        <!-- Step 2: Filter Available Devices by Configuration -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center gap-3 text-xs">
+          <div class="relative flex-1 min-w-[180px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="ba-search" oninput="renderBulkAllocation()" type="text" placeholder="Search tag, model, CPU, serial..." class="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
+          </div>
+          <select id="ba-filter-cat" onchange="renderBulkAllocation()" class="px-3 py-2 rounded-lg border border-slate-200 bg-white">
+            <option value="">All Categories</option>
+            <option>Laptop</option><option>Server</option><option>Firewall</option><option>Networking</option>
+          </select>
+          <select id="ba-filter-brand" onchange="renderBulkAllocation()" class="px-3 py-2 rounded-lg border border-slate-200 bg-white">
+            <option value="">All Brands</option>
+            <option>Dell</option><option>HP</option><option>Lenovo</option><option>Apple</option><option>HPE</option><option>Fortinet</option><option>Cisco</option>
+          </select>
+          <select id="ba-filter-ram" onchange="renderBulkAllocation()" class="px-3 py-2 rounded-lg border border-slate-200 bg-white">
+            <option value="">All RAM / Config</option>
+            <option value="16GB">16GB RAM</option>
+            <option value="32GB">32GB RAM</option>
+            <option value="64GB">64GB RAM</option>
+            <option value="128GB">128GB+ RAM</option>
+          </select>
+          <select id="ba-filter-cond" onchange="renderBulkAllocation()" class="px-3 py-2 rounded-lg border border-slate-200 bg-white">
+            <option value="">All Conditions</option>
+            <option>New</option><option>Good</option><option>Refurbished</option>
+          </select>
+          <button onclick="baSelectAllVisible(true)" class="px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 font-semibold">Select All</button>
+          <button onclick="baSelectAllVisible(false)" class="px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 font-semibold">Clear</button>
+        </div>
+
+        <!-- Step 3: Available Devices Table with Checkboxes & Per-Device Costing -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                  <th class="py-3 px-4 w-10"><input id="ba-master-check" type="checkbox" onchange="baSelectAllVisible(this.checked)" /></th>
+                  <th class="py-3 px-4">Asset / Brand / Model</th>
+                  <th class="py-3 px-4">Configuration</th>
+                  <th class="py-3 px-4">Age / Condition</th>
+                  <th class="py-3 px-4 w-40">Agreed Rate/Mo (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="ba-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
             </table>
           </div>
         </div>
@@ -710,6 +810,84 @@
           <div class="flex items-center gap-3 pt-2">
             <button onclick="saveOrgSettings()" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">Save Settings</button>
             <button onclick="resetDemoData()" class="px-4 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold">Reset to Factory Demo Data</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= HELP & RELEASE NOTES TAB ================= -->
+      <section id="tab-help" class="tab-panel hidden max-w-4xl space-y-5">
+        <!-- App Metadata Banner -->
+        <div class="bg-slate-900 text-white rounded-2xl p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-brand-600 flex items-center justify-center shadow-lg shadow-brand-600/30 shrink-0">
+              <i data-lucide="layers" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-extrabold tracking-tight">RentOps <span class="text-indigo-400">Pro</span> — Corporate IT Rental ERP</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Centralized hardware lifecycle, onboarding, config-based GST billing & RBAC platform.</p>
+            </div>
+          </div>
+          <div class="flex flex-col sm:items-end text-xs space-y-1">
+            <span class="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono font-bold">Version: <span id="help-version-text">v2.5.0</span></span>
+            <span class="text-slate-400">Updated On: <b id="help-updated-text" class="text-slate-200">25 Dec 2026</b></span>
+          </div>
+        </div>
+
+        <!-- Quick Start Guide -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="book-open" class="w-4 h-4 text-brand-600"></i> Detailed User Guide</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-600">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="font-bold text-slate-900">1. Login & Role Access (RBAC)</div>
+              <p>Sign in with a registered work email using a 6-digit one-time passcode (OTP). Admins can switch roles in the bottom-left sidebar to preview <b>IT Ops</b>, <b>Finance</b>, or <b>Support</b> permissions, and track live IP/location sessions under <b>Login Logs & Sessions</b>.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="font-bold text-slate-900">2. Client Onboarding & Agreements</div>
+              <p>Use <b>Client Onboarding</b> to verify KYC (GST, PAN, PO, Address Proof), capture rental scope and SLA tier, preview the Master IT Rental Agreement, save as PDF, and launch your mail app pre-filled to send directly to the client.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="font-bold text-slate-900">3. Asset Costing & Allocation</div>
+              <p>Add hardware with Brand, Model, CPU, RAM, Storage, Purchase Year, and Condition. RentOps Pro suggests an age-adjusted monthly rental rate. During allocation, set the agreed per-device rate and assignment/billing dates.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="font-bold text-slate-900">4. Config-Based GST Billing & Discounts</div>
+              <p>Set custom per-client rates inside <b>Client 360° → Customer Rate Card</b> (e.g., 16GB vs. 32GB RAM). Generate GST invoices with <b>Auto-Group Rented</b>, prorated by billing period dates, optional <b>Discount (₹)</b>, and 18% CGST/SGST PDF preview.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="font-bold text-slate-900">5. Asset Reports & CSV Exports</div>
+              <p>Open <b>Asset Reports</b> to audit which device was assigned to which customer, its agreed rate, assignment date, and return date. Filter by customer or event and export clean CSV reports anytime.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div class="font-bold text-slate-900">6. Shortcuts & Data Storage</div>
+              <p>Press <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-[10px]">Ctrl+K</kbd> for global quick search. All demo data persists locally in your browser (<span class="font-mono">localStorage</span>). Use <b>Org Settings → Reset to Factory Demo Data</b> to start fresh.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Release Notes / Changelog -->
+        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-brand-600"></i> Version History & Changelog</h3>
+          <div class="space-y-3 text-xs border-l-2 border-indigo-200 pl-4">
+            <div class="relative">
+              <span class="w-2.5 h-2.5 rounded-full bg-brand-600 absolute -left-[22px] top-1"></span>
+              <div class="font-bold text-slate-900">v2.4.0 <span class="font-normal text-slate-500">— 25 Dec 2026</span></div>
+              <p class="text-slate-600 mt-0.5">Added Application Version badge, Help & Release Notes menu, detailed user guide, and changelog.</p>
+            </div>
+            <div class="relative">
+              <span class="w-2 h-2 rounded-full bg-slate-300 absolute -left-[21px] top-1.5"></span>
+              <div class="font-bold text-slate-800">v2.3.0 <span class="font-normal text-slate-500">— 25 Dec 2026</span></div>
+              <p class="text-slate-600 mt-0.5">Added post-agreement allocation costing & dates, prorated billing period invoices, invoice discount support, and Asset Allocation/Return Reports with CSV export.</p>
+            </div>
+            <div class="relative">
+              <span class="w-2 h-2 rounded-full bg-slate-300 absolute -left-[21px] top-1.5"></span>
+              <div class="font-bold text-slate-800">v2.2.0 <span class="font-normal text-slate-500">— 25 Dec 2026</span></div>
+              <p class="text-slate-600 mt-0.5">Added per-customer RAM/config rate cards, Auto-Group Rented GST invoice builder, and itemized PDF tax invoice preview.</p>
+            </div>
+            <div class="relative">
+              <span class="w-2 h-2 rounded-full bg-slate-300 absolute -left-[21px] top-1.5"></span>
+              <div class="font-bold text-slate-800">v2.1.0 <span class="font-normal text-slate-500">— 25 Dec 2026</span></div>
+              <p class="text-slate-600 mt-0.5">Added Passwordless Email + OTP Login, Login Audit Logs, Active Sessions with IP/Location/Device detection, and detailed Asset specs with age-adjusted costing.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -1173,17 +1351,35 @@
     </div>
   </div>
 
+  <!-- ================= ALLOCATION CHALLAN / HANDOVER PDF MODAL ================= -->
+  <div id="challan-modal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between no-print">
+        <span class="text-sm font-bold text-slate-900">Asset Allocation Challan / Handover PDF</span>
+        <div class="flex items-center gap-2">
+          <button onclick="printAllocationChallan()" class="px-3 py-1.5 rounded-lg bg-brand-600 text-white text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / Save PDF
+          </button>
+          <button onclick="closeModal('challan-modal')" class="p-1.5 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div id="challan-preview-area" class="p-8 overflow-y-auto custom-scroll text-xs space-y-5"></div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium z-[60] hidden flex items-center gap-2"></div>
 
   <script>
+    const APP_VERSION = 'v2.5.0';
+    const APP_UPDATED_ON = '25 Dec 2026';
     const STORAGE_KEY = 'rentops_pro_state_v7';
     const ROLE_CONFIG = {
       admin: {
         label: 'Executive / Director (Admin)',
         short: 'Admin',
         desc: 'Full access to all modules, user management & billing.',
-        tabs: ['dashboard', 'assets', 'clients', 'onboarding', 'billing', 'reports', 'tickets', 'users', 'logs', 'automation', 'settings'],
+        tabs: ['dashboard', 'assets', 'bulkalloc', 'clients', 'onboarding', 'billing', 'reports', 'tickets', 'users', 'logs', 'automation', 'settings', 'help'],
         defaultTab: 'dashboard',
         canAddAsset: true,
         canAllocate: true,
@@ -1193,7 +1389,7 @@
         label: 'IT Ops / Asset Manager',
         short: 'IT Ops',
         desc: 'Hardware inventory, allocations, returns & RMA tracking.',
-        tabs: ['assets', 'clients', 'onboarding', 'tickets'],
+        tabs: ['assets', 'bulkalloc', 'clients', 'onboarding', 'tickets', 'help'],
         defaultTab: 'assets',
         canAddAsset: true,
         canAllocate: true,
@@ -1203,7 +1399,7 @@
         label: 'Accounts & Billing',
         short: 'Finance',
         desc: 'GST invoicing, payment tracking & client billing 360°.',
-        tabs: ['billing', 'reports', 'clients'],
+        tabs: ['billing', 'reports', 'clients', 'help'],
         defaultTab: 'billing',
         canAddAsset: false,
         canAllocate: false,
@@ -1213,7 +1409,7 @@
         label: 'Service Desk / RMA',
         short: 'Support',
         desc: 'Support tickets, warranty RMAs & hardware timelines.',
-        tabs: ['tickets', 'assets'],
+        tabs: ['tickets', 'assets', 'help'],
         defaultTab: 'tickets',
         canAddAsset: false,
         canAllocate: false,
@@ -1403,7 +1599,7 @@
         btn.classList.toggle('hidden', !allowed);
       });
 
-      const showSupportHeader = cfg.tabs.some(t => ['tickets', 'users', 'logs', 'automation', 'settings'].includes(t));
+      const showSupportHeader = cfg.tabs.some(t => ['tickets', 'users', 'logs', 'automation', 'settings', 'help'].includes(t));
       document.getElementById('nav-support-header').classList.toggle('hidden', !showSupportHeader);
 
       document.getElementById('btn-header-add-asset').classList.toggle('hidden', !cfg.canAddAsset);
@@ -1424,6 +1620,7 @@
     const TAB_TITLES = {
       dashboard: 'Executive Command Center',
       assets: 'Hardware Asset Lifecycle',
+      bulkalloc: 'Bulk Asset Allocation Desk',
       clients: 'Corporate Clients & SLA Contracts',
       onboarding: 'Client Onboarding & Agreements',
       billing: 'GST Invoicing & Billing Engine',
@@ -1432,7 +1629,8 @@
       users: 'User Management & RBAC',
       logs: 'Login Logs & Active Sessions',
       automation: 'Automated Workflows & Alert Center',
-      settings: 'Organization & GST Settings'
+      settings: 'Organization & GST Settings',
+      help: 'Help, User Guide & Release Notes'
     };
 
     function switchTab(tab) {
@@ -1458,6 +1656,7 @@
 
       if (tab === 'dashboard') renderDashboard();
       if (tab === 'assets') renderAssets();
+      if (tab === 'bulkalloc') initBulkAllocation();
       if (tab === 'clients') renderClients();
       if (tab === 'onboarding') renderOnboarding();
       if (tab === 'billing') renderInvoices();
@@ -1476,6 +1675,7 @@
 
     function updateBadges() {
       document.getElementById('nav-asset-count').textContent = state.assets.length;
+      const avEl = document.getElementById('nav-avail-count'); if (avEl) avEl.textContent = state.assets.filter(a => a.status === 'Available').length;
       document.getElementById('nav-client-count').textContent = state.clients.length;
       const onbEl = document.getElementById('nav-onb-count'); if (onbEl) onbEl.textContent = state.onboardings.length;
       document.getElementById('nav-user-count').textContent = state.users.length;
@@ -2764,6 +2964,229 @@ ${state.org.email} | ${state.org.phone}`;
       saveState();
       renderOnboarding();
       toast(`${o.company} activated as a Corporate Client!`);
+    }
+
+    // Bulk Asset Allocation & Handover PDF
+    let baSelectedIds = new Set();
+    let baCustomRates = {};
+
+    function initBulkAllocation() {
+      const sel = document.getElementById('ba-client-select');
+      if (sel) {
+        const cur = sel.value;
+        sel.innerHTML = state.clients.map(c => `<option value="${c.id}" ${c.id===cur?'selected':''}>${c.name} (${c.city})</option>`).join('');
+      }
+      const today = new Date().toISOString().split('T')[0];
+      const monthEnd = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split('T')[0];
+      if (!document.getElementById('ba-alloc-date').value) document.getElementById('ba-alloc-date').value = today;
+      if (!document.getElementById('ba-bill-start').value) document.getElementById('ba-bill-start').value = today;
+      if (!document.getElementById('ba-bill-end').value) document.getElementById('ba-bill-end').value = monthEnd;
+      renderBulkAllocation();
+    }
+
+    function getFilteredAvailableForBulk() {
+      const q = (document.getElementById('ba-search')?.value || '').toLowerCase();
+      const cat = document.getElementById('ba-filter-cat')?.value || '';
+      const br = document.getElementById('ba-filter-brand')?.value || '';
+      const ram = (document.getElementById('ba-filter-ram')?.value || '').toUpperCase();
+      const cond = document.getElementById('ba-filter-cond')?.value || '';
+      return state.assets.filter(a => {
+        if (a.status !== 'Available') return false;
+        const txt = `${a.tag} ${a.brand||''} ${a.model||''} ${a.cpu||''} ${a.ram||''} ${a.storage||''} ${a.serial||''}`.toLowerCase();
+        return (!q || txt.includes(q))
+          && (!cat || a.category === cat)
+          && (!br || (a.brand||'') === br)
+          && (!ram || String(a.ram||'').toUpperCase().includes(ram))
+          && (!cond || a.condition === cond);
+      });
+    }
+
+    function renderBulkAllocation() {
+      const clientId = document.getElementById('ba-client-select')?.value;
+      const list = getFilteredAvailableForBulk();
+      const tbody = document.getElementById('ba-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = list.map(a => {
+        const tier = normalizeRamTier(a.ram);
+        const defaultRate = baCustomRates[a.id] ?? state.clientRateCards?.[clientId]?.[tier] ?? a.rent ?? 1800;
+        const age = getAssetAgeYears(a.purchaseYear || 2025);
+        const checked = baSelectedIds.has(a.id) ? 'checked' : '';
+        return `
+          <tr class="hover:bg-indigo-50/40 ${checked ? 'bg-indigo-50/50' : ''}">
+            <td class="py-3 px-4"><input type="checkbox" ${checked} onchange="baToggleOne('${a.id}', this.checked)" /></td>
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-900">${a.tag} • ${a.brand||''} ${a.model}</div>
+              <div class="text-[11px] text-slate-500">${a.category} • SN: ${a.serial}</div>
+            </td>
+            <td class="py-3 px-4">
+              <div class="font-medium text-slate-800">${a.cpu||'—'}</div>
+              <div class="text-[11px] text-slate-500">${[a.ram, a.storage].filter(Boolean).join(' • ')||'—'}</div>
+            </td>
+            <td class="py-3 px-4 text-slate-600">${age === 0 ? '<1 yr' : age + ' yrs'} • ${a.condition}</td>
+            <td class="py-3 px-4">
+              <input type="number" min="0" value="${defaultRate}" oninput="baSetRate('${a.id}', this.value)" class="w-28 px-2.5 py-1.5 border border-slate-200 rounded-lg font-bold bg-white" />
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="5" class="py-8 text-center text-slate-400">No available devices match the current filters.</td></tr>';
+      baUpdateSummary();
+    }
+
+    function baToggleOne(id, isChecked) {
+      if (isChecked) baSelectedIds.add(id);
+      else baSelectedIds.delete(id);
+      baUpdateSummary();
+    }
+
+    function baSelectAllVisible(flag) {
+      const list = getFilteredAvailableForBulk();
+      list.forEach(a => { if (flag) baSelectedIds.add(a.id); else baSelectedIds.delete(a.id); });
+      const mc = document.getElementById('ba-master-check');
+      if (mc) mc.checked = flag && list.length > 0;
+      renderBulkAllocation();
+    }
+
+    function baSetRate(id, val) {
+      baCustomRates[id] = +(val || 0);
+      baUpdateSummary();
+    }
+
+    function baUpdateSummary() {
+      const clientId = document.getElementById('ba-client-select')?.value;
+      let total = 0;
+      baSelectedIds.forEach(id => {
+        const a = getAsset(id);
+        if (!a) return;
+        const tier = normalizeRamTier(a.ram);
+        total += baCustomRates[id] ?? state.clientRateCards?.[clientId]?.[tier] ?? a.rent ?? 0;
+      });
+      const cEl = document.getElementById('ba-selected-count');
+      const tEl = document.getElementById('ba-selected-total');
+      if (cEl) cEl.textContent = baSelectedIds.size;
+      if (tEl) tEl.textContent = fmtINR(total);
+    }
+
+    function submitBulkAllocation() {
+      if (baSelectedIds.size === 0) {
+        toast('Please select at least one available device.');
+        return;
+      }
+      const clientId = document.getElementById('ba-client-select').value;
+      const allocDate = document.getElementById('ba-alloc-date').value || new Date().toISOString().split('T')[0];
+      const billStart = document.getElementById('ba-bill-start').value || allocDate;
+      const billEnd = document.getElementById('ba-bill-end').value || allocDate;
+      const c = getClient(clientId);
+      if (!c) return;
+
+      const allocatedItems = [];
+      let totalMonthly = 0;
+      if (!state.clientRateCards[clientId]) state.clientRateCards[clientId] = {};
+
+      baSelectedIds.forEach(id => {
+        const a = getAsset(id);
+        if (!a || a.status !== 'Available') return;
+        const tier = normalizeRamTier(a.ram);
+        const rate = baCustomRates[id] ?? state.clientRateCards[clientId][tier] ?? a.rent ?? 1800;
+        a.status = 'Rented';
+        a.clientId = clientId;
+        a.rent = rate;
+        a.assignedDate = allocDate;
+        a.billingStart = billStart;
+        a.billingEnd = billEnd;
+        a.returnedDate = null;
+        state.clientRateCards[clientId][tier] = rate;
+        a.logs.unshift(`Bulk allocated to ${c.name} on ${allocDate} @ ${fmtINR(rate)}/mo`);
+
+        state.allocationHistory.unshift({
+          id: 'HIST-' + Date.now() + '-' + a.tag,
+          assetId: a.id,
+          tag: a.tag,
+          model: `${a.brand ? a.brand + ' ' : ''}${a.model}`,
+          ram: a.ram || tier,
+          clientId: c.id,
+          clientName: c.name,
+          rate,
+          assignedDate: allocDate,
+          returnedDate: null,
+          status: 'Allocated'
+        });
+        allocatedItems.push({ ...a, rate });
+        totalMonthly += rate;
+      });
+
+      baSelectedIds.clear();
+      baCustomRates = {};
+      saveState();
+      renderBulkAllocation();
+
+      const challanNo = 'CHL-' + Math.floor(10000 + Math.random() * 89999);
+      const gst = Math.round(totalMonthly * 0.18);
+      document.getElementById('challan-preview-area').innerHTML = `
+        <div class="flex justify-between items-start border-b border-slate-200 pb-4">
+          <div>
+            <div class="text-lg font-extrabold text-slate-900">ASSET ALLOCATION CHALLAN</div>
+            <div class="text-slate-500">Challan No: <b>${challanNo}</b> • Allocation Date: <b>${allocDate}</b></div>
+            <div class="text-slate-500 text-[11px]">Billing Period: ${billStart} to ${billEnd}</div>
+          </div>
+          <div class="text-right text-[11px]">
+            <div class="font-bold text-slate-900">${state.org.name}</div>
+            <div class="text-slate-500">${state.org.address}</div>
+            <div class="font-mono text-slate-600">GSTIN: ${state.org.gstin}</div>
+          </div>
+        </div>
+        <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+          <div class="text-[10px] uppercase font-bold text-slate-400">Allotted To</div>
+          <div class="font-bold text-sm text-slate-900">${c.name}</div>
+          <div class="text-slate-600">${c.contact} • ${c.phone} • ${c.city}</div>
+          <div class="font-mono text-slate-500">GSTIN: ${c.gstin}</div>
+        </div>
+        <table class="w-full border border-slate-200 text-xs">
+          <thead class="bg-slate-50">
+            <tr>
+              <th class="p-2.5 text-left border-b border-slate-200">Asset Tag / Serial</th>
+              <th class="p-2.5 text-left border-b border-slate-200">Brand / Model / Config</th>
+              <th class="p-2.5 text-left border-b border-slate-200">Condition</th>
+              <th class="p-2.5 text-right border-b border-slate-200">Monthly Rent (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${allocatedItems.map(it => `
+              <tr>
+                <td class="p-2.5 border-b border-slate-100"><b>${it.tag}</b><div class="text-[10px] text-slate-500">${it.serial}</div></td>
+                <td class="p-2.5 border-b border-slate-100">${it.brand||''} ${it.model}<div class="text-[10px] text-slate-500">${[it.cpu,it.ram,it.storage].filter(Boolean).join(' • ')}</div></td>
+                <td class="p-2.5 border-b border-slate-100">${it.condition}</td>
+                <td class="p-2.5 text-right border-b border-slate-100 font-semibold">${fmtINR(it.rate)}</td>
+              </tr>
+            `).join('')}
+            <tr class="bg-slate-50 font-semibold"><td class="p-2.5" colspan="3">Monthly Subtotal (${allocatedItems.length} Devices, Excl. GST)</td><td class="p-2.5 text-right">${fmtINR(totalMonthly)}</td></tr>
+            <tr><td class="p-2.5" colspan="3">Estimated GST @ 18%</td><td class="p-2.5 text-right">${fmtINR(gst)}</td></tr>
+            <tr class="bg-indigo-50 font-bold text-indigo-950"><td class="p-2.5" colspan="3">Total Monthly Rental Commitment</td><td class="p-2.5 text-right">${fmtINR(totalMonthly + gst)}</td></tr>
+          </tbody>
+        </table>
+        <div class="grid grid-cols-2 gap-10 pt-8">
+          <div><div class="h-8 border-b border-slate-300"></div><div class="font-semibold mt-1">Issued By (${state.org.name})</div></div>
+          <div><div class="h-8 border-b border-slate-300"></div><div class="font-semibold mt-1">Received By (${c.name})</div></div>
+        </div>
+      `;
+      openModal('challan-modal');
+      toast(`Allocated ${allocatedItems.length} devices to ${c.name}!`);
+    }
+
+    function printAllocationChallan() {
+      const src = document.getElementById('challan-preview-area');
+      if (!src) return;
+      const win = window.open('', '_blank', 'width=860,height=960');
+      if (!win) { toast('Please allow popups to print/save PDF'); return; }
+      win.document.open();
+      win.document.write(
+        '<!DOCTYPE html><html><head><title>Asset Allocation Challan</title>' +
+        '<script src="https://cdn.tailwindcss.com"><' + '/script>' +
+        '<style>body{font-family:Inter,system-ui,sans-serif;padding:32px;color:#0f172a;font-size:12px}</style>' +
+        '</head><body>' + src.innerHTML + '</body></html>'
+      );
+      win.document.close();
+      win.focus();
+      setTimeout(() => win.print(), 500);
     }
 
     // Helpers
