@@ -50,51 +50,63 @@
 </head>
 <body class="h-full text-slate-900 antialiased overflow-hidden flex">
 
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-20 hidden lg:hidden"></div>
+
   <!-- Sidebar -->
-  <aside id="sidebar" class="w-64 bg-slate-950 text-slate-300 flex flex-col shrink-0 transition-all duration-200 z-30">
-    <div class="h-16 px-5 flex items-center gap-3 border-b border-slate-800/80">
-      <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-lg shadow-brand-600/30">
-        <i data-lucide="layers" class="w-5 h-5"></i>
+  <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 w-64 bg-slate-950 text-slate-300 flex flex-col shrink-0 transition-all duration-200 z-30 overflow-hidden whitespace-nowrap">
+    <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800/80 shrink-0">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-lg shadow-brand-600/30 shrink-0">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="text-white font-bold tracking-tight text-sm leading-tight">RentOps <span class="text-brand-400">Pro</span></div>
+          <div class="text-[11px] text-slate-400 font-medium">IT Rental ERP • RBAC</div>
+        </div>
       </div>
-      <div>
-        <div class="text-white font-bold tracking-tight text-sm leading-tight">RentOps <span class="text-brand-400">Pro</span></div>
-        <div class="text-[11px] text-slate-400 font-medium">IT Rental ERP • RBAC</div>
-      </div>
+      <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-800 text-slate-400" title="Hide Navigation">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
     </div>
 
     <nav class="flex-1 overflow-y-auto custom-scroll py-4 px-3 space-y-1">
       <div class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Operations</div>
       <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors bg-brand-600 text-white">
-        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Executive Center
+        <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i> Executive Center
       </button>
       <button data-tab="assets" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
-        <i data-lucide="laptop" class="w-4 h-4"></i> Asset Lifecycle
+        <i data-lucide="laptop" class="w-4 h-4 shrink-0"></i> Asset Lifecycle
         <span id="nav-asset-count" class="ml-auto text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
       </button>
       <button data-tab="clients" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
-        <i data-lucide="building-2" class="w-4 h-4"></i> Clients & SLAs
+        <i data-lucide="building-2" class="w-4 h-4 shrink-0"></i> Clients & SLAs
         <span id="nav-client-count" class="ml-auto text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
       </button>
       <button data-tab="billing" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
-        <i data-lucide="receipt-indian-rupee" class="w-4 h-4"></i> GST Billing
+        <i data-lucide="receipt-indian-rupee" class="w-4 h-4 shrink-0"></i> GST Billing
         <span id="nav-overdue-count" class="ml-auto text-[11px] bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded-full hidden">0</span>
       </button>
 
       <div id="nav-support-header" class="px-3 pt-4 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Support & System</div>
       <button data-tab="tickets" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
-        <i data-lucide="wrench" class="w-4 h-4"></i> Service Desk / RMA
+        <i data-lucide="wrench" class="w-4 h-4 shrink-0"></i> Service Desk / RMA
         <span id="nav-ticket-count" class="ml-auto text-[11px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full">0</span>
       </button>
+      <button data-tab="users" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
+        <i data-lucide="users" class="w-4 h-4 shrink-0"></i> User Management
+        <span id="nav-user-count" class="ml-auto text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-full">0</span>
+      </button>
       <button data-tab="automation" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
-        <i data-lucide="zap" class="w-4 h-4"></i> Automation Hub
+        <i data-lucide="zap" class="w-4 h-4 shrink-0"></i> Automation Hub
       </button>
       <button data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-900 hover:text-white">
-        <i data-lucide="settings" class="w-4 h-4"></i> Org Settings
+        <i data-lucide="settings" class="w-4 h-4 shrink-0"></i> Org Settings
       </button>
     </nav>
 
     <!-- Role Switcher in Sidebar -->
-    <div class="p-3.5 border-t border-slate-800/80 bg-slate-900/60 space-y-2">
+    <div class="p-3.5 border-t border-slate-800/80 bg-slate-900/60 space-y-2 shrink-0">
       <div class="flex items-center justify-between px-1">
         <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Active Role (Demo)</span>
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
@@ -105,23 +117,26 @@
         <option value="finance">Accounts & Billing</option>
         <option value="support">Service Desk / RMA</option>
       </select>
-      <div id="role-desc-sidebar" class="text-[11px] text-slate-400 px-1 leading-snug">Full access to all modules & analytics.</div>
+      <div id="role-desc-sidebar" class="text-[11px] text-slate-400 px-1 leading-snug whitespace-normal">Full access to all modules & analytics.</div>
     </div>
   </aside>
 
   <!-- Main Content -->
   <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
     <!-- Top Bar -->
-    <header class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between gap-4 shrink-0">
+    <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0">
       <div class="flex items-center gap-3 min-w-0">
-        <h1 id="page-title" class="text-lg font-bold text-slate-900 truncate">Executive Command Center</h1>
+        <button id="btn-toggle-sidebar" onclick="toggleSidebar()" class="p-2 rounded-lg hover:bg-slate-100 text-slate-600 transition-colors border border-slate-200" title="Hide / Show Navigation">
+          <i data-lucide="panel-left" class="w-4 h-4"></i>
+        </button>
+        <h1 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">Executive Command Center</h1>
         <span id="role-badge-header" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 shrink-0">
           <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
           <span id="role-badge-text">Admin</span>
         </span>
       </div>
 
-      <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
         <button onclick="openCmdK()" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200/70 text-slate-500 text-xs font-medium transition-colors border border-slate-200">
           <i data-lucide="search" class="w-3.5 h-3.5"></i>
           <span>Quick Search...</span>
@@ -336,6 +351,48 @@
         </div>
       </section>
 
+      <!-- ================= USER MANAGEMENT TAB ================= -->
+      <section id="tab-users" class="tab-panel hidden space-y-4">
+        <div id="users-summary" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="relative flex-1 min-w-[200px]">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="user-search" oninput="renderUsers()" type="text" placeholder="Search team member name, email, department..." class="w-full pl-9 pr-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="user-filter-role" onchange="renderUsers()" class="px-3 py-2 text-xs rounded-lg border border-slate-200 bg-white">
+              <option value="">All Roles</option>
+              <option value="admin">Admin</option>
+              <option value="ops">IT Ops</option>
+              <option value="finance">Finance</option>
+              <option value="support">Support</option>
+            </select>
+            <button onclick="openModal('user-modal')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Add User
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
+                  <th class="py-3 px-4">Team Member</th>
+                  <th class="py-3 px-4">Department</th>
+                  <th class="py-3 px-4">Assigned Role</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4">Last Active</th>
+                  <th class="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- ================= AUTOMATION HUB TAB ================= -->
       <section id="tab-automation" class="tab-panel hidden space-y-5">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="automation-rules"></div>
@@ -399,10 +456,49 @@
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden">
       <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-200">
         <i data-lucide="search" class="w-4 h-4 text-slate-400"></i>
-        <input id="cmdk-input" oninput="renderCmdK()" type="text" placeholder="Search assets, clients, invoices..." class="flex-1 text-sm focus:outline-none" />
+        <input id="cmdk-input" oninput="renderCmdK()" type="text" placeholder="Search assets, clients, invoices, users..." class="flex-1 text-sm focus:outline-none" />
         <button onclick="closeCmdK()" class="text-[11px] font-semibold px-2 py-0.5 bg-slate-100 rounded text-slate-500">ESC</button>
       </div>
       <div id="cmdk-results" class="max-h-80 overflow-y-auto custom-scroll p-2 space-y-1 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ================= ADD USER MODAL ================= -->
+  <div id="user-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Invite Team Member</h3>
+        <button onclick="closeModal('user-modal')" class="p-1 rounded hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="submitNewUser(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Full Name</label>
+          <input id="new-usr-name" required placeholder="e.g., Priya Sharma" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Work Email</label>
+          <input id="new-usr-email" type="email" required placeholder="priya@rentopspro.in" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold mb-1">Department</label>
+            <input id="new-usr-dept" required placeholder="Operations" class="w-full px-3 py-2 border border-slate-200 rounded-lg" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">RBAC Role</label>
+            <select id="new-usr-role" class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-white">
+              <option value="admin">Admin</option>
+              <option value="ops" selected>IT Ops</option>
+              <option value="finance">Finance</option>
+              <option value="support">Support</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('user-modal')" class="px-4 py-2 rounded-lg border border-slate-200 font-semibold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-brand-600 text-white font-semibold">Add User</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -594,13 +690,13 @@
   <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium z-[60] hidden flex items-center gap-2"></div>
 
   <script>
-    const STORAGE_KEY = 'rentops_pro_state_v3';
+    const STORAGE_KEY = 'rentops_pro_state_v4';
     const ROLE_CONFIG = {
       admin: {
         label: 'Executive / Director (Admin)',
         short: 'Admin',
-        desc: 'Full access to all modules, billing, automation & settings.',
-        tabs: ['dashboard', 'assets', 'clients', 'billing', 'tickets', 'automation', 'settings'],
+        desc: 'Full access to all modules, user management & billing.',
+        tabs: ['dashboard', 'assets', 'clients', 'billing', 'tickets', 'users', 'automation', 'settings'],
         defaultTab: 'dashboard',
         canAddAsset: true,
         canAllocate: true,
@@ -640,6 +736,7 @@
 
     const DEFAULT_STATE = {
       role: 'admin',
+      sidebarOpen: true,
       org: {
         name: 'RentOps IT Solutions Pvt. Ltd.',
         gstin: '09AABCR4521M1Z8',
@@ -647,6 +744,13 @@
         email: 'billing@rentopspro.in',
         phone: '+91 98110 44210'
       },
+      users: [
+        { id: 'USR-1', name: 'Dinesh Sharma', email: 'dinesh@rentopspro.in', dept: 'Executive', role: 'admin', status: 'Active', lastActive: 'Online now' },
+        { id: 'USR-2', name: 'Vikram Singh', email: 'vikram.ops@rentopspro.in', dept: 'IT Operations', role: 'ops', status: 'Active', lastActive: '12 mins ago' },
+        { id: 'USR-3', name: 'Neha Gupta', email: 'neha.finance@rentopspro.in', dept: 'Accounts & GST', role: 'finance', status: 'Active', lastActive: '1 hour ago' },
+        { id: 'USR-4', name: 'Rohan Malhotra', email: 'rohan.rma@rentopspro.in', dept: 'Service Desk', role: 'support', status: 'Active', lastActive: 'Yesterday' },
+        { id: 'USR-5', name: 'Ankita Verma', email: 'ankita@rentopspro.in', dept: 'Accounts & GST', role: 'finance', status: 'Suspended', lastActive: '5 days ago' }
+      ],
       clients: [
         { id: 'CL-101', name: 'Apex FinTech Solutions', contact: 'Rohit Verma', phone: '+91 9810234567', gstin: '09AAECA1122K1Z1', city: 'Noida', sla: '4-hr Replacement' },
         { id: 'CL-102', name: 'NexGen BPO Services', contact: 'Meera Nair', phone: '+91 9820445511', gstin: '07AABCN8844L1Z9', city: 'Gurugram', sla: 'Next-Day Swap' },
@@ -695,6 +799,8 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : structuredClone(DEFAULT_STATE);
         if (!parsed.role || !ROLE_CONFIG[parsed.role]) parsed.role = 'admin';
+        if (!parsed.users) parsed.users = structuredClone(DEFAULT_STATE.users);
+        if (typeof parsed.sidebarOpen !== 'boolean') parsed.sidebarOpen = true;
         return parsed;
       } catch {
         return structuredClone(DEFAULT_STATE);
@@ -726,6 +832,31 @@
       setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
+    // Sidebar Hide / Show
+    function applySidebarUI() {
+      const sb = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const isDesktop = window.innerWidth >= 1024;
+      if (state.sidebarOpen) {
+        sb.classList.remove('w-0', '-translate-x-full', 'lg:w-0');
+        sb.classList.add('w-64');
+        if (!isDesktop) backdrop.classList.remove('hidden');
+        else backdrop.classList.add('hidden');
+      } else {
+        sb.classList.remove('w-64');
+        sb.classList.add('w-0', '-translate-x-full', 'lg:w-0');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function toggleSidebar() {
+      state.sidebarOpen = !state.sidebarOpen;
+      saveState();
+      applySidebarUI();
+    }
+
+    window.addEventListener('resize', applySidebarUI);
+
     // RBAC / Role Switching
     function setRole(roleKey) {
       if (!ROLE_CONFIG[roleKey]) return;
@@ -742,21 +873,18 @@
       document.getElementById('role-desc-sidebar').textContent = cfg.desc;
       document.getElementById('role-badge-text').textContent = cfg.short;
 
-      // Toggle nav visibility
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const allowed = cfg.tabs.includes(btn.dataset.tab);
         btn.classList.toggle('hidden', !allowed);
       });
 
-      const showSupportHeader = cfg.tabs.some(t => ['tickets', 'automation', 'settings'].includes(t));
+      const showSupportHeader = cfg.tabs.some(t => ['tickets', 'users', 'automation', 'settings'].includes(t));
       document.getElementById('nav-support-header').classList.toggle('hidden', !showSupportHeader);
 
-      // Action buttons visibility
       document.getElementById('btn-header-add-asset').classList.toggle('hidden', !cfg.canAddAsset);
       document.getElementById('btn-add-client').classList.toggle('hidden', !cfg.canAddClient);
       document.getElementById('btn-alerts').classList.toggle('hidden', !cfg.tabs.includes('billing'));
 
-      // Banner for non-admin
       const banner = document.getElementById('role-banner');
       if (state.role === 'admin') {
         banner.classList.add('hidden');
@@ -774,6 +902,7 @@
       clients: 'Corporate Clients & SLA Contracts',
       billing: 'GST Invoicing & Billing Engine',
       tickets: 'Service Desk & RMA Tracker',
+      users: 'User Management & RBAC',
       automation: 'Automated Workflows & Alert Center',
       settings: 'Organization & GST Settings'
     };
@@ -794,11 +923,17 @@
         btn.classList.toggle('hover:bg-slate-900', !active);
       });
 
+      if (window.innerWidth < 1024 && state.sidebarOpen) {
+        state.sidebarOpen = false;
+        applySidebarUI();
+      }
+
       if (tab === 'dashboard') renderDashboard();
       if (tab === 'assets') renderAssets();
       if (tab === 'clients') renderClients();
       if (tab === 'billing') renderInvoices();
       if (tab === 'tickets') renderTickets();
+      if (tab === 'users') renderUsers();
       if (tab === 'automation') renderAutomation();
       if (tab === 'settings') renderSettings();
       lucide.createIcons();
@@ -811,6 +946,7 @@
     function updateBadges() {
       document.getElementById('nav-asset-count').textContent = state.assets.length;
       document.getElementById('nav-client-count').textContent = state.clients.length;
+      document.getElementById('nav-user-count').textContent = state.users.length;
       const overdue = state.invoices.filter(i => i.status === 'Overdue').length;
       const odEl = document.getElementById('nav-overdue-count');
       odEl.textContent = overdue;
@@ -933,6 +1069,101 @@
         },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
       });
+    }
+
+    // User Management
+    function renderUsers() {
+      const q = document.getElementById('user-search').value.toLowerCase();
+      const rf = document.getElementById('user-filter-role').value;
+      const list = state.users.filter(u =>
+        (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.dept.toLowerCase().includes(q)) &&
+        (!rf || u.role === rf)
+      );
+
+      const activeCount = state.users.filter(u => u.status === 'Active').length;
+      const adminCount = state.users.filter(u => u.role === 'admin').length;
+      document.getElementById('users-summary').innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"><div class="text-[11px] font-semibold text-slate-500">Total Users</div><div class="text-xl font-extrabold mt-1">${state.users.length}</div></div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"><div class="text-[11px] font-semibold text-slate-500">Active Accounts</div><div class="text-xl font-extrabold text-emerald-600 mt-1">${activeCount}</div></div>
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"><div class="text-[11px] font-semibold text-slate-500">Administrators</div><div class="text-xl font-extrabold text-indigo-600 mt-1">${adminCount}</div></div>
+      `;
+
+      document.getElementById('users-tbody').innerHTML = list.map(u => {
+        const initials = u.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        const stBadge = u.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-4">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-bold text-[11px] flex items-center justify-center shrink-0">${initials}</div>
+                <div>
+                  <div class="font-semibold text-slate-900">${u.name}</div>
+                  <div class="text-[11px] text-slate-500">${u.email}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-4 text-slate-600">${u.dept}</td>
+            <td class="py-3 px-4">
+              <select onchange="updateUserRole('${u.id}', this.value)" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold">
+                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+                <option value="ops" ${u.role === 'ops' ? 'selected' : ''}>IT Ops</option>
+                <option value="finance" ${u.role === 'finance' ? 'selected' : ''}>Finance</option>
+                <option value="support" ${u.role === 'support' ? 'selected' : ''}>Support</option>
+              </select>
+            </td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${stBadge}">${u.status}</span></td>
+            <td class="py-3 px-4 text-slate-500">${u.lastActive}</td>
+            <td class="py-3 px-4 text-right space-x-1 whitespace-nowrap">
+              <button onclick="toggleUserStatus('${u.id}')" class="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold">${u.status === 'Active' ? 'Suspend' : 'Activate'}</button>
+              <button onclick="deleteUser('${u.id}')" class="px-2 py-1 rounded-md bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 text-[11px] font-semibold">Remove</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function submitNewUser(e) {
+      e.preventDefault();
+      state.users.unshift({
+        id: 'USR-' + Date.now(),
+        name: document.getElementById('new-usr-name').value,
+        email: document.getElementById('new-usr-email').value,
+        dept: document.getElementById('new-usr-dept').value,
+        role: document.getElementById('new-usr-role').value,
+        status: 'Active',
+        lastActive: 'Invited just now'
+      });
+      saveState();
+      closeModal('user-modal');
+      e.target.reset();
+      renderUsers();
+      toast('New team member added');
+    }
+
+    function updateUserRole(id, newRole) {
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      u.role = newRole;
+      saveState();
+      renderUsers();
+      toast(`${u.name}'s role updated to ${ROLE_CONFIG[newRole].short}`);
+    }
+
+    function toggleUserStatus(id) {
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      u.status = u.status === 'Active' ? 'Suspended' : 'Active';
+      saveState();
+      renderUsers();
+      toast(`${u.name} is now ${u.status}`);
+    }
+
+    function deleteUser(id) {
+      if (state.users.length <= 1) return toast('At least one user must remain.');
+      state.users = state.users.filter(x => x.id !== id);
+      saveState();
+      renderUsers();
+      toast('User removed');
     }
 
     // Assets
@@ -1418,6 +1649,7 @@
     function resetDemoData() {
       state = structuredClone(DEFAULT_STATE);
       saveState();
+      applySidebarUI();
       applyRoleUI();
       switchTab('dashboard');
       toast('Factory demo data restored');
@@ -1443,6 +1675,9 @@
       }
       if (allowed.includes('billing')) {
         state.invoices.forEach(i => { if (!q || i.id.toLowerCase().includes(q)) hits.push({ label: `Invoice: ${i.id} — ${i.status}`, fn: `closeCmdK();switchTab('billing');openPrintInvoice('${i.id}')` }); });
+      }
+      if (allowed.includes('users')) {
+        state.users.forEach(u => { if (!q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q)) hits.push({ label: `User: ${u.name} (${ROLE_CONFIG[u.role].short})`, fn: `closeCmdK();switchTab('users')` }); });
       }
       document.getElementById('cmdk-results').innerHTML = hits.slice(0, 12).map(h => `<button onclick="${h.fn}" class="w-full text-left px-3 py-2 rounded-lg hover:bg-indigo-50 text-slate-700 font-medium">${h.label}</button>`).join('') || `<div class="p-4 text-center text-slate-400">No matches found</div>`;
     }
@@ -1486,6 +1721,7 @@
 
     // Init
     updateBadges();
+    applySidebarUI();
     applyRoleUI();
     switchTab(ROLE_CONFIG[state.role].defaultTab);
   </script>
